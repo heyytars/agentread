@@ -104,7 +104,7 @@ social = page("""
 .h{font-size:52px;font-weight:700;line-height:1.12;letter-spacing:-.025em;max-width:960px}
 .row{display:flex;gap:18px}.c{padding:22px 28px;flex:1}.n{font-size:50px;font-weight:800;letter-spacing:-.04em}.l{font-size:17px;margin-top:8px}
 """, f'''<div class=s><div class=top><div class=mk>{MARK}</div><div class="nm m">agentread</div></div>
-<div class=h>Search for coding agents that doesn't burn your tokens or read your secrets.</div>
+<div class=h>Search tool for coding agents that doesn't burn your tokens or read your secrets.</div>
 <div class=row><div class="card c"><div class="n m red">{g:,}</div><div class="l dim">characters, grep -rn</div></div>
 <div class="card c"><div class="n m green">{a:,}</div><div class="l dim">characters, agentread</div></div>
 <div class="card c"><div class="n m">{_v}/{_v}</div><div class="l dim">searches matched an independent check</div></div></div></div>''')

@@ -2,7 +2,7 @@
   <img src="docs/assets/banner.png" width="640" alt="agentread">
 </p>
 
-<p align="center"><b>Search for coding agents that doesn't burn your tokens or read your secrets.</b></p>
+<p align="center"><b>Search tool for coding agents that doesn't burn your tokens or read your secrets.</b></p>
 
 <p align="center">
   <a href="https://github.com/heyytars/agentread/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/heyytars/agentread/actions/workflows/ci.yml/badge.svg"></a>
