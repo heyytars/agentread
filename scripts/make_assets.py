@@ -101,11 +101,14 @@ cards = [
     (f"{tokens}/{tokens}", "searches matched the oracle", f"checked against a plain Python scan of {int(files):,} files", "#3ddc84"),
     (f"{ag:.2f}s", "per search", f"the honest cost: plain rg takes {rg:.2f}s", "#ff6b5e"),
 ]
-head = f'<div class=hd><em>{pct}% less to read.</em> Nothing missed. {ag:.2f}s a search.</div>'
+import _titles
+_titles.record("stats", f"{pct}% less to read. No file missed in {tokens} checks. {ag:.2f}s a search.")
+_q = {x["q"]: x for x in json.loads(open(os.path.join(DOCS, "demo-data.js")).read().split("=", 1)[1].rsplit(";", 1)[0])["queries"]}
+_titles.record("hero", f"Same search on Django: grep sends up to {max(x['grep']['chars'] for x in _q.values()):,} characters, agentread at most {max(x['agentread']['chars'] for x in _q.values()):,}.")
+head = ""
 html = """<!doctype html><meta charset=utf-8><style>
-html,body{margin:0;background:#0a0c0b;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif}body{padding:0 40px}
-.hd{font-size:30px;font-weight:800;letter-spacing:-.03em;margin:0 0 18px;padding-top:8px;color:#d9e0db}.hd em{font-style:normal;color:#3ddc84}
-.row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+html,body{margin:0;background:#0a0c0b;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:0;width:1240px}
 .c{background:#101412;border:1px solid #1f2823;border-radius:14px;padding:26px 28px;color:#d9e0db}
 .n{font:800 62px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:-.04em}
 .l{font-size:17px;font-weight:600;margin-top:12px}.s{font-size:13.5px;color:#7a877f;margin-top:8px;line-height:1.45}

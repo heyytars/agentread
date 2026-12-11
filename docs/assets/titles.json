@@ -1,0 +1,9 @@
+{
+ "context": "One grep search can take 5x your agent's whole context window. agentread takes about 0.2%.",
+ "flow": "Your agent reads 1,346 characters, not 215,277.",
+ "hero": "Same search on Django: grep sends up to 3,821,379 characters, agentread at most 1,346.",
+ "parity": "Cutting the output didn't cost completeness: 120 of 120 searches found every file.",
+ "quality": "Finds the right file first 87% of the time, in the top 10 100%. Ties greeg, beats Semble and rg.",
+ "secrets": "cat .env is blocked. Key names are still one command away.",
+ "stats": "95% less to read. No file missed in 120 checks. 0.37s a search."
+}

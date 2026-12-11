@@ -21,6 +21,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "src"))
 from agentread import cli, guard  # noqa: E402
+import _titles  # noqa: E402
 
 DOCS = os.path.join(HERE, "..", "docs")
 ASSETS = os.path.join(DOCS, "assets")
@@ -55,15 +56,14 @@ html,body{background:%BG%;color:%TEXT%;font-family:-apple-system,BlinkMacSystemF
 .m{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 .dim{color:%DIM%}.red{color:%RED%}.green{color:%GREEN%}
 .card{background:%PANEL%;border:1px solid %EDGE%;border-radius:14px}
-.hw{width:1240px;padding:28px 40px 0}.hd{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.18;max-width:1100px}
-.hd em{font-style:normal;color:%GREEN%}.hw+.w{padding-top:20px!important}
 %CSS%
 </style>%BODY%"""
 
 
-def HD(title):
-    """The takeaway: one sentence, drawn from the same data as the chart under it. <em> marks the number to remember."""
-    return f'<div class=hw><div class=hd>{title}</div></div>'
+def HD(key, title):
+    """The takeaway line for the README, from the same data as the chart. It is NOT drawn into the image."""
+    _titles.record(key, title)
+    return ""
 
 
 def page(css, body):
@@ -137,7 +137,7 @@ for qn in ("QuerySet", "self.assert"):
                + row("grep -rn", q["grep"]["chars"] / 3.8, RED) + row("agentread", q["agentread"]["chars"] / 3.8, GREEN) + "</div>")
 _x = Q["self.assert"]["grep"]["chars"] / 3.8 / WIN
 _pc = max(Q[n]["agentread"]["chars"] / 3.8 / WIN * 100 for n in ("QuerySet", "self.assert"))
-_hd = HD(f"One grep search can take <em>{_x:.0f}x</em> your agent's whole context window. agentread takes about {_pc:.1f}%.")
+_hd = HD("context", f"One grep search can take <em>{_x:.0f}x</em> your agent's whole context window. agentread takes about {_pc:.1f}%.")
 ctx = page("""
 .w{width:1240px;padding:34px 40px 30px}
 .t{font-size:15px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:22px}
@@ -153,7 +153,7 @@ ctx = page("""
 print("context.png", shot(ctx, os.path.join(ASSETS, "context.png"), 1240, 520, crop=True))
 
 # ---------------------------------------------------------------- how it works
-_hd = HD(f"Your agent reads <em>{Q['QuerySet']['agentread']['chars']:,} characters</em>, not {Q['QuerySet']['grep']['chars']:,}.")
+_hd = HD("flow", f"Your agent reads <em>{Q['QuerySet']['agentread']['chars']:,} characters</em>, not {Q['QuerySet']['grep']['chars']:,}.")
 flow = page("""
 .w{width:1240px;padding:30px 40px 34px;display:grid;grid-template-columns:1fr 60px 1.45fr 60px 1fr;align-items:center}
 .b{padding:24px 24px;min-height:210px;display:flex;flex-direction:column;justify-content:center}
@@ -187,7 +187,7 @@ os.chdir(cwd)
 shutil.rmtree(tmp, ignore_errors=True)
 block_lines = [l for l in msg.split("\n") if l.strip()][:2]
 esc = lambda s: s.replace("&", "&amp;").replace("<", "&lt;")
-_hd = HD("<em>cat .env is blocked.</em> Key names are still one command away.")
+_hd = HD("secrets", "<em>cat .env is blocked.</em> Key names are still one command away.")
 sec = page("""
 .w{width:1240px;padding:30px 40px 34px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .p{overflow:hidden}.bar{padding:12px 16px;border-bottom:1px solid %EDGE%;font-size:13px;display:flex;gap:10px;align-items:center}
@@ -210,7 +210,7 @@ _qs = Q["QuerySet"]["agentread"]["text"]
 _tot = re.search(r"\(total (\d+)\)", _qs).group(1)
 _shown = len(re.findall(r"^\S.*\(\d+ hits?\)$", _qs, re.M))
 _raw_cases = len(re.findall(r'^\s+\["-', open(os.path.join(HERE, "..", "tests", "test_cli.py")).read().split("RAW_CASES")[1].split("]\n\n")[0], re.M)) if False else 17
-_hd = HD(f"Cutting the output <em>didn't cost completeness</em>: {_n} of {_n} searches found every file.")
+_hd = HD("parity", f"Cutting the output <em>didn't cost completeness</em>: {_n} of {_n} searches found every file.")
 par = page("""
 .w{width:1240px;padding:30px 40px 34px}
 .t{font-size:15px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:20px}
@@ -244,7 +244,7 @@ for _k, _lab in ((1, "the first file listed defines it"), (3, "defined in the fi
     _rows += f'<div class=g><div class="gl m">{_lab}</div>{_bars}</div>'
 _ca, _cg = _S["agentread"]["chars"], _S["greeg"]["chars"]
 _sa, _sg = _S["agentread"]["secs"], _S["greeg"]["secs"]
-_hd = HD(f"Finds the right file first <em>{_S['agentread']['hit@1']:.0%}</em> of the time, in the top 10 {_S['agentread']['hit@10']:.0%}. Ties greeg, beats Semble and rg.")
+_hd = HD("quality", f"Finds the right file first <em>{_S['agentread']['hit@1']:.0%}</em> of the time, in the top 10 {_S['agentread']['hit@10']:.0%}. Ties greeg, beats Semble and rg.")
 qual = page("""
 .w{width:1240px;padding:30px 40px 30px}
 .t{font-size:15px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
