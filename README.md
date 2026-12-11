@@ -1,4 +1,4 @@
-<h1 align="center">Search tool for coding agents that doesn't burn your tokens or read your secrets.</h1>
+Search tool for coding agents that doesn't burn your tokens or read your secrets.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/banner.png?v=696d249ca1" width="640" alt="agentread">
