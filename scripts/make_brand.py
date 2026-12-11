@@ -208,9 +208,9 @@ par = page("""
 .big{font-size:46px;font-weight:800;letter-spacing:-.04em;margin:16px 0 8px}
 .d{font-size:15.5px;line-height:1.5;color:%TEXT%}
 """.replace("%GREEN%", GREEN).replace("%TEXT%", TEXT),
-    f'''<div class=w><div class="t m dim">does the smaller output cost you search quality?</div><div class=g>
+    f'''<div class=w><div class="t m dim">same results, smaller view</div><div class=g>
 <div class="card c"><span class="tag y m">PROVEN</span><div class="big m green">{_n}/{_n}</div><div class=d>searches report exactly the files an independent scan finds. Hidden, ignored and binary files are skipped on both sides. Zero missed, zero false hits.</div></div>
-<div class="card c"><span class="tag y m">PROVEN</span><div class="big m green">all {_tot}</div><div class=d>files matching <span class=m>QuerySet</span> are counted, not sampled. The best {_shown} come with their lines. <span class=m>raw</span> returns grep's full output, checked on {_raw_cases} flag combinations.</div></div>
-<div class="card c"><span class="tag n m">NOT PROVEN</span><div class="big m" style="color:#e3c44d">ranking</div><div class=d>Best files come first, but that order is a heuristic. We didn't measure how often your target is in the top {cli.CAP}.</div></div>
+<div class="card c"><span class="tag y m">PROVEN</span><div class="big m green">all {_tot}</div><div class=d>files matching <span class=m>QuerySet</span> are counted, not sampled. The best {_shown} come with their lines.</div></div>
+<div class="card c"><span class="tag y m">PROVEN</span><div class="big m green">{_raw_cases}/{_raw_cases}</div><div class=d><span class=m>agentread raw</span> flag combinations give the same output as the grep on your machine. Need everything? It's one command.</div></div>
 </div></div>''')
 print("parity.png", shot(par, os.path.join(ASSETS, "parity.png"), 1240, 400, crop=True), "| shown", _shown, "total", _tot)

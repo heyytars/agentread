@@ -26,7 +26,7 @@
 ## Same results, smaller view
 
 <p align="center">
-  <img src="docs/assets/parity.png" width="880" alt="Proven: 120 of 120 searches report exactly the files an independent scan finds, and all 330 files for QuerySet are counted. Not proven: how often your target file lands in the top 15">
+  <img src="docs/assets/parity.png" width="880" alt="120 of 120 searches report exactly the files an independent scan finds, all 330 files for QuerySet are counted, and 17 of 17 raw flag combinations match grep">
 </p>
 
 Need everything? `agentread raw` is grep-compatible, uncapped.
@@ -57,6 +57,7 @@ pipx install git+https://github.com/heyytars/agentread    # Python 3.9+ and ripg
 
 - Not faster than `rg`: about 0.24 s a search, against 0.10 s.
 - Most searches are small. The win is the few that aren't.
+- Shows the best 15 files, 2 lines each. Hits further down are counted and one command away.
 - The guard is a seatbelt, not a sandbox.
 
 <details>
