@@ -718,7 +718,7 @@ def cmd_raw(argv):
                             + ["-e", out2[out2.index("-e") + 1]] + real_paths,
                             capture_output=True, text=True, errors="replace", **rwd)
         named = text
-        single = (not recurse) and len(real_paths) == 1
+        single = len(real_paths) == 1 and os.path.isfile(real_paths[0])   # one file operand: no names in the output
         if mode_h or single:             # no filenames in the output: re-run named just to classify
             hr = subprocess.run([a for a in args if a != "--no-filename"] + ["--with-filename"]
                                 + [a for a in out2 if a != "--no-filename"]
