@@ -32,7 +32,7 @@ CHROME = os.environ.get("CHROME") or next((p for p in (
 if not CHROME:
     sys.exit("Chrome or Chromium not found. Set CHROME=/path/to/chrome")
 
-RED, GREEN, DIM, TEXT, PANEL, EDGE, BG = "#ff6b5e", "#3ddc84", "#7a877f", "#d9e0db", "#101412", "#1f2823", "#0a0c0b"
+from _theme import *  # noqa: E402,F401,F403   (BG TEXT DIM PANEL EDGE GREEN RED ... one light palette for every image)
 D = json.loads(open(os.path.join(DOCS, "demo-data.js")).read().split("=", 1)[1].rsplit(";", 1)[0])
 Q = {q["q"]: q for q in D["queries"]}
 
@@ -41,7 +41,7 @@ Q = {q["q"]: q for q in D["queries"]}
 def mark_svg(border=True):
     bars = [(84, 24, RED, .90), (68, 41, RED, .68), (52, 58, RED, .46), (36, 75, "#7a877f", .55), (20, 96, GREEN, 1.0)]
     body = "".join(f'<rect x="{64 - w / 2:g}" y="{y}" width="{w}" height="9" rx="4.5" fill="{c}" opacity="{o}"/>' for w, y, c, o in bars)
-    edge = f'<rect x=".75" y=".75" width="126.5" height="126.5" rx="29.25" fill="none" stroke="{EDGE}" stroke-width="1.5"/>' if border else ""
+    edge = f'<rect x=".75" y=".75" width="126.5" height="126.5" rx="29.25" fill="none" stroke="#1f2823" stroke-width="1.5"/>' if border else ""
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">'
             f'<rect width="128" height="128" rx="30" fill="#0d1210"/>{edge}{body}</svg>\n')
 
@@ -68,7 +68,9 @@ def HD(key, title):
 
 def page(css, body):
     t = BASE.replace("%CSS%", css).replace("%BODY%", body)
-    for k, v in (("%BG%", BG), ("%TEXT%", TEXT), ("%DIM%", DIM), ("%RED%", RED), ("%GREEN%", GREEN), ("%PANEL%", PANEL), ("%EDGE%", EDGE)):
+    for k, v in (("%BG%", BG), ("%TEXT%", TEXT), ("%DIM%", DIM), ("%RED%", RED), ("%GREEN%", GREEN), ("%PANEL%", PANEL), ("%EDGE%", EDGE),
+                 ("%TRACK%", TRACK), ("%CHIP%", CHIP), ("%MIDEDGE%", MID_EDGE), ("%MIDBG%", MID_BG), ("%TAGNO%", TAG_NO),
+                 ("%TAGOK%", TAG_OK), ("%TAGWARN%", TAG_WARN), ("%WARN%", WARN)):
         t = t.replace(k, v)
     return t
 
@@ -143,7 +145,7 @@ ctx = page("""
 .t{font-size:15px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:22px}
 .blk{margin-bottom:26px}.qn{font-size:17px;margin-bottom:12px}.qn b{color:%TEXT%}
 .r{display:grid;grid-template-columns:110px 1fr 360px;gap:16px;align-items:center;margin-bottom:10px}
-.lab{font-size:15px}.track{height:22px;background:#151b18;border-radius:6px;overflow:hidden;border:1px solid %EDGE%}
+.lab{font-size:15px}.track{height:22px;background:%TRACK%;border-radius:6px;overflow:hidden;border:1px solid %EDGE%}
 .fill{height:100%;border-radius:5px}.fill.over{background-image:repeating-linear-gradient(135deg,rgba(0,0,0,.28) 0 9px,transparent 9px 18px)!important;background-color:%RED%}
 .val{font-size:15px;font-weight:700}
 .foot{font-size:13px;color:%DIM%;margin-top:6px}
@@ -160,9 +162,9 @@ flow = page("""
 .k{font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
 .cmd{font-size:17px;line-height:1.5}.big{font-size:40px;font-weight:800;letter-spacing:-.04em}
 .arr{font-size:34px;text-align:center;color:%DIM%}
-.chips{display:flex;flex-wrap:wrap;gap:10px}.chip{font-size:15px;padding:9px 14px;border:1px solid %EDGE%;border-radius:999px;background:#0c100e}
+.chips{display:flex;flex-wrap:wrap;gap:10px}.chip{font-size:15px;padding:9px 14px;border:1px solid %EDGE%;border-radius:999px;background:%CHIP%}
 .chip b{color:%GREEN%}
-.mid{border-color:#27553b;background:linear-gradient(180deg,#0f1a14,%PANEL%)}
+.mid{border-color:%MIDEDGE%;background:linear-gradient(180deg,%MIDBG%,%PANEL%)}
 """.replace("%DIM%", DIM).replace("%EDGE%", EDGE).replace("%GREEN%", GREEN).replace("%PANEL%", PANEL),
     f'''{_hd}<div class=w>
 <div class="card b"><div class="k m dim">your agent asks</div><div class="cmd m">agentread grep<br><span class=green>"QuerySet"</span></div></div>
@@ -192,7 +194,7 @@ sec = page("""
 .w{width:1240px;padding:30px 40px 34px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .p{overflow:hidden}.bar{padding:12px 16px;border-bottom:1px solid %EDGE%;font-size:13px;display:flex;gap:10px;align-items:center}
 .tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;letter-spacing:.06em}
-.no{background:#3a1613;color:%RED%}.ok{background:#12301f;color:%GREEN%}
+.no{background:%TAGNO%;color:%RED%}.ok{background:%TAGOK%;color:%GREEN%}
 pre{font:14px/1.6 ui-monospace,"SF Mono",Menlo,monospace;padding:18px 18px 20px;white-space:pre-wrap;word-break:break-word;min-height:170px}
 """.replace("%EDGE%", EDGE).replace("%RED%", RED).replace("%GREEN%", GREEN),
     f'''{_hd}<div class=w>
@@ -217,7 +219,7 @@ par = page("""
 .g{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .c{padding:24px 26px;min-height:214px}
 .tag{font-size:12px;font-weight:700;letter-spacing:.1em;padding:3px 9px;border-radius:999px}
-.y{background:#12301f;color:%GREEN%}.n{background:#2d2a14;color:#e3c44d}
+.y{background:%TAGOK%;color:%GREEN%}.n{background:%TAGWARN%;color:%WARN%}
 .big{font-size:46px;font-weight:800;letter-spacing:-.04em;margin:16px 0 8px}
 .d{font-size:15.5px;line-height:1.5;color:%TEXT%}
 """.replace("%GREEN%", GREEN).replace("%TEXT%", TEXT),
@@ -232,7 +234,7 @@ print("parity.png", shot(par, os.path.join(ASSETS, "parity.png"), 1240, 400, cro
 _q = json.load(open(os.path.join(DOCS, "evidence", "quality-holdout.json")))
 _S = _q["summary"]
 _N = _q["n"]
-_order = [("agentread", GREEN, "agentread"), ("greeg", "#c9d3cc", "greeg"), ("semble", "#7a877f", "Semble"), ("rg-sort", RED, "plain rg")]
+_order = [("agentread", GREEN, "agentread"), ("greeg", GREEG_BAR, "greeg"), ("semble", SEMBLE_BAR, "Semble"), ("rg-sort", RED, "plain rg")]
 _rows = ""
 for _k, _lab in ((1, "the first file listed defines it"), (3, "defined in the first 3 files"), (10, "defined in the first 10 files")):
     _bars = ""
@@ -251,7 +253,7 @@ qual = page("""
 .sub{font-size:14px;color:%DIM%;margin-bottom:22px}
 .g{margin-bottom:20px}.gl{font-size:15px;margin-bottom:8px;color:%TEXT%}
 .b{display:grid;grid-template-columns:96px 1fr 56px;gap:14px;align-items:center;margin-bottom:5px}
-.nm{font-size:14px}.tr{height:15px;background:#151b18;border-radius:5px;overflow:hidden}.f{height:100%;border-radius:5px}
+.nm{font-size:14px}.tr{height:15px;background:%TRACK%;border-radius:5px;overflow:hidden}.f{height:100%;border-radius:5px}
 .v{font-size:15px;font-weight:700;text-align:right}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}
 .c{padding:16px 22px;display:flex;justify-content:space-between;align-items:center}
@@ -261,5 +263,5 @@ qual = page("""
 <div class=sub>Django, tokio, Vue and gin. Answer key built from a real parser. Names the tools were never tuned on.</div>{_rows}
 <div class=tiles>
 <div class="card c"><span class=k>median output</span><span class="n m"><span class=green>{_ca:,.0f}</span> <span class=dim>vs {_cg:,.0f} chars, greeg</span></span></div>
-<div class="card c"><span class=k>median time</span><span class="n m"><span style="color:#e3c44d">{_sa:.2f}s</span> <span class=dim>vs {_sg:.2f}s, greeg is faster</span></span></div></div></div>''')
+<div class="card c"><span class=k>median time</span><span class="n m"><span style="color:{WARN}">{_sa:.2f}s</span> <span class=dim>vs {_sg:.2f}s, greeg is faster</span></span></div></div></div>''')
 print("quality.png", shot(qual, os.path.join(ASSETS, "quality.png"), 1240, 700, crop=True))

@@ -57,6 +57,10 @@
   .tryit button { font: 600 13px var(--mono); background: transparent; color: var(--text); border: 1px solid var(--faint); border-radius: 8px; padding: 10px 16px; cursor: pointer; }
   .tryit button:hover { border-color: var(--ok); color: var(--ok); }
   .note { margin-top: 14px; font-size: 12px; color: var(--dim); line-height: 1.5; }
+  html.light { --bg: #ffffff; --panel: #f6f8f7; --edge: #dde4e0; --text: #0f1a14; --dim: #5b6860; --faint: #b9c4be; --grep: #d93a2b; --ok: #0b8a45; }
+  html.light nav button[aria-pressed="true"] { color: #ffffff; }
+  html.light #gl .hit { color: #b5655c; }
+  html.light .track { background: #e6ece8; }
   body.still .result { transition: none; }
   body.bare .tryit, body.bare .note, body.bare nav .ctl, body.bare .tag { display: none; }
   body.bare main { padding-bottom: 28px; }
@@ -112,6 +116,7 @@
   var params = new URLSearchParams(location.search);
   var still = params.has("t");
   if (params.has("bare")) document.body.classList.add("bare");
+  if (params.get("theme") === "light") document.documentElement.classList.add("light");
   if (still) document.body.classList.add("still");
   var cur = Math.min(Q.length - 1, Math.max(0, parseInt(params.get("q") || "0", 10) || 0));
   var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;

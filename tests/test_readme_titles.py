@@ -13,7 +13,7 @@ pytestmark = pytest.mark.skipif(not (os.path.exists(TITLES) and os.path.exists(R
 
 def test_every_title_is_in_the_readme_verbatim():
     readme = open(README, encoding="utf-8").read()
-    missing = [k for k, t in json.load(open(TITLES)).items() if f"<b>{t}</b>" not in readme]
+    missing = [k for k, t in json.load(open(TITLES)).items() if f'<h2 align="center">{t}</h2>' not in readme]
     assert not missing, f"README is out of date for: {missing}. Re-run scripts/make_brand.py and make_assets.py, then paste the lines from docs/assets/titles.json"
 
 

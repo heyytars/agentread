@@ -1,8 +1,8 @@
-<p align="center">
-  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/banner.png?v=b1a37235bb" width="640" alt="agentread">
-</p>
+<h2 align="center">Search tool for coding agents that doesn't burn your tokens or read your secrets.</h2>
 
-<p align="center"><b>Search tool for coding agents that doesn't burn your tokens or read your secrets.</b></p>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/banner.png?v=696d249ca1" width="640" alt="agentread">
+</p>
 
 <p align="center">
   <a href="https://github.com/heyytars/agentread/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/heyytars/agentread/actions/workflows/ci.yml/badge.svg"></a>
@@ -11,36 +11,36 @@
   <img alt="Linux and macOS" src="https://img.shields.io/badge/linux%20%7C%20macOS-tested-3ddc84?labelColor=101412">
 </p>
 
-<p align="center"><b>Same search on Django: grep sends up to 3,821,379 characters, agentread at most 1,346.</b></p>
+<h2 align="center">Same search on Django: grep sends up to 3,821,379 characters, agentread at most 1,346.</h2>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/hero.gif?v=ee5843674f" width="880" alt="Animated side by side of grep and agentread running the same search on the Django repo">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/hero.gif?v=7118ba0b02" width="880" alt="Animated side by side of grep and agentread running the same search on the Django repo">
 </p>
 
-<p align="center"><b>One grep search can take 5x your agent's whole context window. agentread takes about 0.2%.</b></p>
+<h2 align="center">One grep search can take 5x your agent's whole context window. agentread takes about 0.2%.</h2>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/context.png?v=425f97272a" width="880" alt="Bars showing one search as a share of a 200K-token context window, grep against agentread">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/context.png?v=5edfe4e9d0" width="880" alt="Bars showing one search as a share of a 200K-token context window, grep against agentread">
 </p>
 
-<p align="center"><b>95% less to read. No file missed in 120 checks. 0.37s a search.</b></p>
+<h2 align="center">95% less to read. No file missed in 120 checks. 0.37s a search.</h2>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/stats.png?v=44ca27d034" width="880" alt="Three number cards: output reduction, files matched against an independent check, seconds per search">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/stats.png?v=754f0c1472" width="880" alt="Three number cards: output reduction, files matched against an independent check, seconds per search">
 </p>
 
-<p align="center"><b>Finds the right file first 87% of the time, in the top 10 100%. Ties greeg, beats Semble and rg.</b></p>
+<h2 align="center">Finds the right file first 87% of the time, in the top 10 100%. Ties greeg, beats Semble and rg.</h2>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/quality.png?v=7fd5cb7b28" width="880" alt="Bar chart of four search tools on finding where a name is defined, with output size and time">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/quality.png?v=3beb60e752" width="880" alt="Bar chart of four search tools on finding where a name is defined, with output size and time">
 </p>
 
 A tie with greeg on the first file, ahead from there, and half the output. greeg is faster.
 
-<p align="center"><b>Cutting the output didn't cost completeness: 120 of 120 searches found every file.</b></p>
+<h2 align="center">Cutting the output didn't cost completeness: 120 of 120 searches found every file.</h2>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/parity.png?v=1894882528" width="880" alt="Three cards: searches matching an independent scan, files counted for one search, raw flag combinations matching grep">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/parity.png?v=c0c5372c68" width="880" alt="Three cards: searches matching an independent scan, files counted for one search, raw flag combinations matching grep">
 </p>
 
 Need everything? `agentread raw` is grep-compatible, uncapped.
@@ -55,16 +55,16 @@ Need everything? `agentread raw` is grep-compatible, uncapped.
 pipx install agentread    # Python 3.9+ and ripgrep (brew install ripgrep)
 ```
 
-<p align="center"><b>Your agent reads 1,346 characters, not 215,277.</b></p>
+<h2 align="center">Your agent reads 1,346 characters, not 215,277.</h2>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/flow.png?v=ce970246f8" width="880" alt="Three boxes: your agent asks, agentread finds, ranks, caps and hides secrets, your agent reads the short result">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/flow.png?v=930471bce7" width="880" alt="Three boxes: your agent asks, agentread finds, ranks, caps and hides secrets, your agent reads the short result">
 </p>
 
-<p align="center"><b>cat .env is blocked. Key names are still one command away.</b></p>
+<h2 align="center">cat .env is blocked. Key names are still one command away.</h2>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/secrets.png?v=eae8b47b71" width="880" alt="Two terminal cards: cat .env blocked, agentread keys listing key names as set or empty">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/secrets.png?v=8d884501cb" width="880" alt="Two terminal cards: cat .env blocked, agentread keys listing key names as set or empty">
 </p>
 
 ## Honest limits

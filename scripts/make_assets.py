@@ -48,7 +48,7 @@ W, OUT_W = 1240, 960
 def content_height():
     """Render the final state in a tall window and find where the content really ends."""
     probe = tempfile.mkdtemp(prefix="ar-probe-")
-    url = "file://" + os.path.abspath(os.path.join(DOCS, "demo.html")) + "?q=5&t=5.3&bare=1"
+    url = "file://" + os.path.abspath(os.path.join(DOCS, "demo.html")) + "?q=5&t=5.3&bare=1&theme=light"
     img = Image.open(shot(url, os.path.join(probe, "p.png"), W, 1100, 1)).convert("RGB")
     bg = img.getpixel((2, img.height - 2))
     last = max(y for y in range(img.height) if any(img.getpixel((x, y)) != bg for x in range(0, img.width, 5)))
@@ -69,7 +69,7 @@ page = "file://" + os.path.abspath(os.path.join(DOCS, "demo.html"))
 jobs = []
 with cf.ThreadPoolExecutor(max_workers=4) as ex:
     for i, (q, t, _) in enumerate(frames):
-        jobs.append(ex.submit(shot, f"{page}?q={q}&t={t}&bare=1", os.path.join(tmp, f"f{i:03d}.png"), W, H))
+        jobs.append(ex.submit(shot, f"{page}?q={q}&t={t}&bare=1&theme=light", os.path.join(tmp, f"f{i:03d}.png"), W, H))
     paths = [j.result() for j in jobs]
 imgs = []
 for p in paths:
@@ -79,6 +79,11 @@ mosaic = Image.new("RGB", (OUT_W, imgs[0].height * 3))
 for k, idx in enumerate((len(imgs) // 4, len(imgs) // 2, len(imgs) - 1)):
     mosaic.paste(imgs[idx], (0, k * imgs[0].height))
 pal = mosaic.quantize(colors=96, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+_p = pal.getpalette()[:96 * 3]                                  # Pillow matches colors on a coarse 5-bit grid, so ANY near-white
+for _i in range(96):                                            # entry (248+) swallows the white page: snap them all to white
+    if min(_p[_i * 3:_i * 3 + 3]) >= 248:
+        _p[_i * 3:_i * 3 + 3] = [255, 255, 255]
+pal.putpalette(_p)
 q_imgs = [im.quantize(palette=pal, dither=Image.Dither.NONE) for im in imgs]
 gif = os.path.join(ASSETS, "hero.gif")
 q_imgs[0].save(gif, save_all=True, append_images=q_imgs[1:], duration=[f[2] for f in frames], loop=0, optimize=True, disposal=1)
@@ -114,6 +119,10 @@ html,body{margin:0;background:#0a0c0b;font-family:-apple-system,BlinkMacSystemFo
 .l{font-size:17px;font-weight:600;margin-top:12px}.s{font-size:13.5px;color:#7a877f;margin-top:8px;line-height:1.45}
 </style>""" + head + """<div class=row>""" + "".join(
     f'<div class=c><div class=n style="color:{col}">{n}</div><div class=l>{l}</div><div class=s>{s}</div></div>' for n, l, s, col in cards) + "</div>"
+import _theme as T
+for old, new in (("#0a0c0b", T.BG), ("#101412", T.PANEL), ("#1f2823", T.EDGE), ("#d9e0db", T.TEXT),
+                 ("#7a877f", T.DIM), ("#3ddc84", T.GREEN), ("#ff6b5e", T.RED)):
+    html = html.replace(old, new)                       # the card markup was written with the dark colors
 hp = os.path.join(tempfile.mkdtemp(), "stats.html")
 open(hp, "w").write(html)
 raw = shot("file://" + hp, os.path.join(tempfile.mkdtemp(), "stats.png"), 1240, 400, 2)
