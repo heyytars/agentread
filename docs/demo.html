@@ -162,7 +162,7 @@
     var show = q.preview.slice(Math.max(0, n - 14), n);
     $("gl").textContent = show.join("\n");
     $("gnum").textContent = fmt(G.chars * pg);
-    $("gsub").textContent = "\u2248 " + fmt(G.chars / 3.8 * pg) + " tokens \u00b7 " + fmt(G.lines * pg) + " lines" + (pg >= 1 ? " \u00b7 " + G.secs.toFixed(2) + " s" : "");
+    $("gsub").textContent = "\u2248 " + fmt(Math.round(G.chars / 3.8 * pg)) + " tokens \u00b7 " + fmt(G.lines * pg) + " lines" + (pg >= 1 ? " \u00b7 " + G.secs.toFixed(2) + " s" : "");
     var gmax = Math.max(G.chars, A.chars);
     $("gfill").style.width = (100 * G.chars * pg / gmax) + "%";
 
@@ -175,7 +175,7 @@
       ar.appendChild(span(/^\S/.test(l) ? "hdr" : "ln", l));
     });
     $("anum").textContent = fmt(A.chars * pa);
-    $("asub").textContent = "\u2248 " + fmt(A.chars / 3.8 * pa) + " tokens \u00b7 " + fmt(A.lines * pa) + " lines" + (pa >= 1 ? " \u00b7 " + A.secs.toFixed(2) + " s" : "");
+    $("asub").textContent = "\u2248 " + fmt(Math.round(A.chars / 3.8 * pa)) + " tokens \u00b7 " + fmt(A.lines * pa) + " lines" + (pa >= 1 ? " \u00b7 " + A.secs.toFixed(2) + " s" : "");
     $("afill").style.width = (100 * A.chars * pa / gmax) + "%";
 
     // verdict

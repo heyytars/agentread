@@ -88,7 +88,9 @@ def shot(html, out, w, h, scale=2, crop=False):
         bg = im.getpixel((2, im.height - 2))
         last = max(y for y in range(im.height) if any(im.getpixel((x, y)) != bg for x in range(0, im.width, 6)))
         im = im.crop((0, 0, im.width, min(im.height, last + 24 * scale)))
-    im = im.resize((int(im.width * (1240 if w == 1240 else w) / (w * scale)), int(im.height * (1240 if w == 1240 else w) / (w * scale))), Image.LANCZOS) if scale != 1 else im
+    if w == 1280:                                              # social card: fixed 1280x640 for GitHub
+        im = im.resize((w, int(im.height / scale)), Image.LANCZOS)
+    # every other image keeps its 2x pixels and is shown at its css width, so text is as big as on a normal web page
     im.save(out, optimize=True)
     shutil.rmtree(tmp, ignore_errors=True)
     return im.size
@@ -96,12 +98,12 @@ def shot(html, out, w, h, scale=2, crop=False):
 
 # ---------------------------------------------------------------- banner
 banner = page("""
-.wrap{width:1240px;height:250px;display:flex;align-items:center;justify-content:center;gap:34px}
+.wrap{width:880px;height:250px;display:flex;align-items:center;justify-content:center;gap:34px}
 .mk{width:124px;height:124px}
 .nm{font-size:92px;font-weight:800;letter-spacing:-.045em;display:flex;align-items:center}
 .cur{display:inline-block;width:40px;height:76px;background:%GREEN%;margin-left:12px;border-radius:3px}
 """.replace("%GREEN%", GREEN), f'<div class=wrap><div class=mk>{MARK}</div><div class="nm m">agentread<span class=cur></span></div></div>')
-print("banner.png", shot(banner, os.path.join(ASSETS, "banner.png"), 1240, 250))
+print("banner.png", shot(banner, os.path.join(ASSETS, "banner.png"), 880, 250))
 
 # ---------------------------------------------------------------- social card (1280x640)
 g, a = Q["QuerySet"]["grep"]["chars"], Q["QuerySet"]["agentread"]["chars"]
@@ -141,7 +143,7 @@ _x = Q["self.assert"]["grep"]["chars"] / 3.8 / WIN
 _pc = max(Q[n]["agentread"]["chars"] / 3.8 / WIN * 100 for n in ("QuerySet", "self.assert"))
 _hd = HD("context", f"One grep search can take <em>{_x:.0f}x</em> your agent's whole context window. agentread takes about {_pc:.1f}%.")
 ctx = page("""
-.w{width:1240px;padding:34px 40px 30px}
+.w{width:880px;padding:34px 40px 30px}
 .t{font-size:15px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:22px}
 .blk{margin-bottom:26px}.qn{font-size:17px;margin-bottom:12px}.qn b{color:%TEXT%}
 .r{display:grid;grid-template-columns:110px 1fr 360px;gap:16px;align-items:center;margin-bottom:10px}
@@ -152,12 +154,12 @@ ctx = page("""
 """.replace("%TEXT%", TEXT).replace("%EDGE%", EDGE).replace("%RED%", RED).replace("%DIM%", DIM),
     f'{_hd}<div class=w><div class="t m dim">what one search costs your agent, in a {WIN // 1000}K-token context window</div>{blocks}'
     f'<div class=foot>Tokens are estimated as characters / 3.8. {WIN // 1000}K is an example window size. Many agent tools cut shell output, so real runs often stop short of the red bar.</div></div>')
-print("context.png", shot(ctx, os.path.join(ASSETS, "context.png"), 1240, 520, crop=True))
+print("context.png", shot(ctx, os.path.join(ASSETS, "context.png"), 880, 520, crop=True))
 
 # ---------------------------------------------------------------- how it works
 _hd = HD("flow", f"Your agent reads <em>{Q['QuerySet']['agentread']['chars']:,} characters</em>, not {Q['QuerySet']['grep']['chars']:,}.")
 flow = page("""
-.w{width:1240px;padding:30px 40px 34px;display:grid;grid-template-columns:1fr 60px 1.45fr 60px 1fr;align-items:center}
+.w{width:880px;padding:30px 40px 34px;display:grid;grid-template-columns:1fr 36px 1.45fr 36px 1fr;align-items:center}
 .b{padding:24px 24px;min-height:210px;display:flex;flex-direction:column;justify-content:center}
 .k{font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
 .cmd{font-size:17px;line-height:1.5}.big{font-size:40px;font-weight:800;letter-spacing:-.04em}
@@ -174,7 +176,7 @@ flow = page("""
 <span class="chip m"><b>3</b> cap at {cli.CAP} files</span><span class="chip m"><b>4</b> hide secrets</span></div></div>
 <div class=arr>&rarr;</div>
 <div class="card b"><div class="k m dim">your agent reads</div><div class="big m green">{Q["QuerySet"]["agentread"]["chars"]:,}</div><div class="cmd m dim">characters, not {Q["QuerySet"]["grep"]["chars"]:,}</div></div></div>''')
-print("flow.png", shot(flow, os.path.join(ASSETS, "flow.png"), 1240, 330, crop=True))
+print("flow.png", shot(flow, os.path.join(ASSETS, "flow.png"), 880, 330, crop=True))
 
 # ---------------------------------------------------------------- secrets: REAL guard and keys output
 tmp = tempfile.mkdtemp(prefix="ar-sec-")
@@ -191,7 +193,7 @@ block_lines = [l for l in msg.split("\n") if l.strip()][:2]
 esc = lambda s: s.replace("&", "&amp;").replace("<", "&lt;")
 _hd = HD("secrets", "<em>cat .env is blocked.</em> Key names are still one command away.")
 sec = page("""
-.w{width:1240px;padding:30px 40px 34px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.w{width:880px;padding:30px 40px 34px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .p{overflow:hidden}.bar{padding:12px 16px;border-bottom:1px solid %EDGE%;font-size:13px;display:flex;gap:10px;align-items:center}
 .tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;letter-spacing:.06em}
 .no{background:%TAGNO%;color:%RED%}.ok{background:%TAGOK%;color:%GREEN%}
@@ -203,7 +205,7 @@ pre{font:14px/1.6 ui-monospace,"SF Mono",Menlo,monospace;padding:18px 18px 20px;
 <span class=dim>{esc(block_lines[1])}</span></pre></div>
 <div class="card p"><div class="bar m dim"><span class="tag ok">ALLOWED</span> what it can do instead</div><pre><span class=dim>$</span> agentread keys .env
 <span class=green>{esc(keys_out.strip())}</span></pre></div></div>''')
-print("secrets.png", shot(sec, os.path.join(ASSETS, "secrets.png"), 1240, 400, crop=True))
+print("secrets.png", shot(sec, os.path.join(ASSETS, "secrets.png"), 880, 400, crop=True))
 
 # ---------------------------------------------------------------- parity: search quality, proven part and honest part
 _ver = open(os.path.join(DOCS, "evidence", "verify-django.txt")).read()
@@ -214,7 +216,7 @@ _shown = len(re.findall(r"^\S.*\(\d+ hits?\)$", _qs, re.M))
 _raw_cases = len(re.findall(r'^\s+\["-', open(os.path.join(HERE, "..", "tests", "test_cli.py")).read().split("RAW_CASES")[1].split("]\n\n")[0], re.M)) if False else 17
 _hd = HD("parity", f"Cutting the output <em>didn't cost completeness</em>: {_n} of {_n} searches found every file.")
 par = page("""
-.w{width:1240px;padding:30px 40px 34px}
+.w{width:880px;padding:30px 40px 34px}
 .t{font-size:15px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:20px}
 .g{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .c{padding:24px 26px;min-height:214px}
@@ -228,7 +230,7 @@ par = page("""
 <div class="card c"><span class="tag y m">PROVEN</span><div class="big m green">all {_tot}</div><div class=d>files matching <span class=m>QuerySet</span> are counted, not sampled. The best {_shown} come with their lines.</div></div>
 <div class="card c"><span class="tag y m">PROVEN</span><div class="big m green">{_raw_cases}/{_raw_cases}</div><div class=d><span class=m>agentread raw</span> flag combinations give the same output as the grep on your machine. Need everything? It's one command.</div></div>
 </div></div>''')
-print("parity.png", shot(par, os.path.join(ASSETS, "parity.png"), 1240, 400, crop=True), "| shown", _shown, "total", _tot)
+print("parity.png", shot(par, os.path.join(ASSETS, "parity.png"), 880, 400, crop=True), "| shown", _shown, "total", _tot)
 
 # ---------------------------------------------------------------- quality: where is NAME defined? (sealed holdout, rivals included)
 _q = json.load(open(os.path.join(DOCS, "evidence", "quality-holdout.json")))
@@ -248,7 +250,7 @@ _ca, _cg = _S["agentread"]["chars"], _S["greeg"]["chars"]
 _sa, _sg = _S["agentread"]["secs"], _S["greeg"]["secs"]
 _hd = HD("quality", f"Finds the right file first <em>{_S['agentread']['hit@1']:.0%}</em> of the time, in the top 10 {_S['agentread']['hit@10']:.0%}. Ties greeg, beats Semble and rg.")
 qual = page("""
-.w{width:1240px;padding:30px 40px 30px}
+.w{width:880px;padding:30px 40px 30px}
 .t{font-size:15px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
 .sub{font-size:14px;color:%DIM%;margin-bottom:22px}
 .g{margin-bottom:20px}.gl{font-size:15px;margin-bottom:8px;color:%TEXT%}
@@ -264,4 +266,4 @@ qual = page("""
 <div class=tiles>
 <div class="card c"><span class=k>median output</span><span class="n m"><span class=green>{_ca:,.0f}</span> <span class=dim>vs {_cg:,.0f} chars, greeg</span></span></div>
 <div class="card c"><span class=k>median time</span><span class="n m"><span style="color:{WARN}">{_sa:.2f}s</span> <span class=dim>vs {_sg:.2f}s, greeg is faster</span></span></div></div></div>''')
-print("quality.png", shot(qual, os.path.join(ASSETS, "quality.png"), 1240, 700, crop=True))
+print("quality.png", shot(qual, os.path.join(ASSETS, "quality.png"), 880, 700, crop=True))

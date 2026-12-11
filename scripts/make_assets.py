@@ -42,7 +42,7 @@ def shot(url, out, w, h, scale=2):
 
 
 # ---------- hero.gif ----------
-W, OUT_W = 1240, 960
+W, OUT_W = 960, 960
 
 
 def content_height():
@@ -113,7 +113,7 @@ _titles.record("hero", f"Same search on Django: grep sends up to {max(x['grep'][
 head = ""
 html = """<!doctype html><meta charset=utf-8><style>
 html,body{margin:0;background:#0a0c0b;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif}
-.row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:0;width:1240px}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:0;width:872px;margin:4px 4px 0}
 .c{background:#101412;border:1px solid #1f2823;border-radius:14px;padding:26px 28px;color:#d9e0db}
 .n{font:800 62px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:-.04em}
 .l{font-size:17px;font-weight:600;margin-top:12px}.s{font-size:13.5px;color:#7a877f;margin-top:8px;line-height:1.45}
@@ -125,10 +125,10 @@ for old, new in (("#0a0c0b", T.BG), ("#101412", T.PANEL), ("#1f2823", T.EDGE), (
     html = html.replace(old, new)                       # the card markup was written with the dark colors
 hp = os.path.join(tempfile.mkdtemp(), "stats.html")
 open(hp, "w").write(html)
-raw = shot("file://" + hp, os.path.join(tempfile.mkdtemp(), "stats.png"), 1240, 400, 2)
+raw = shot("file://" + hp, os.path.join(tempfile.mkdtemp(), "stats.png"), 880, 400, 2)
 im = Image.open(raw).convert("RGB")
 bg = im.getpixel((0, 0))
 ink = [y for y in range(im.height) if any(im.getpixel((x, y)) != bg for x in range(0, im.width, 7))]
 end = min(im.height, ink[-1] + 48)                      # 24 css px of air under the cards, like the other images
-im.crop((0, 0, im.width, end)).resize((1240, int(end / 2))).save(os.path.join(ASSETS, "stats.png"), optimize=True)
+im.crop((0, 0, im.width, end)).copy().save(os.path.join(ASSETS, "stats.png"), optimize=True)
 print("stats.png ", [c[0] for c in cards])
