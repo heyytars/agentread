@@ -23,6 +23,14 @@
   <img src="docs/assets/stats.png" width="880" alt="95% fewer characters than grep, 120 of 120 searches matched an independent check, 0.24 seconds per search">
 </p>
 
+## Same results, smaller view
+
+<p align="center">
+  <img src="docs/assets/parity.png" width="880" alt="Proven: 120 of 120 searches report exactly the files an independent scan finds, and all 330 files for QuerySet are counted. Not proven: how often your target file lands in the top 15">
+</p>
+
+Need everything? `agentread raw` is grep-compatible, uncapped.
+
 ## Try it
 
 | 💻 Your code | 🌐 Your browser | ▶️ No install |

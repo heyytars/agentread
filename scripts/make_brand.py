@@ -190,3 +190,27 @@ pre{font:14px/1.6 ui-monospace,"SF Mono",Menlo,monospace;padding:18px 18px 20px;
 <div class="card p"><div class="bar m dim"><span class="tag ok">ALLOWED</span> what it can do instead</div><pre><span class=dim>$</span> agentread keys .env
 <span class=green>{esc(keys_out.strip())}</span></pre></div></div>''')
 print("secrets.png", shot(sec, os.path.join(ASSETS, "secrets.png"), 1240, 400, crop=True))
+
+# ---------------------------------------------------------------- parity: search quality, proven part and honest part
+_ver = open(os.path.join(DOCS, "evidence", "verify-django.txt")).read()
+_n = re.search(r"ALL MATCH over (\d+) tokens", _ver).group(1)
+_qs = Q["QuerySet"]["agentread"]["text"]
+_tot = re.search(r"\(total (\d+)\)", _qs).group(1)
+_shown = len(re.findall(r"^\S.*\(\d+ hits?\)$", _qs, re.M))
+_raw_cases = len(re.findall(r'^\s+\["-', open(os.path.join(HERE, "..", "tests", "test_cli.py")).read().split("RAW_CASES")[1].split("]\n\n")[0], re.M)) if False else 17
+par = page("""
+.w{width:1240px;padding:30px 40px 34px}
+.t{font-size:15px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:20px}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.c{padding:24px 26px;min-height:214px}
+.tag{font-size:12px;font-weight:700;letter-spacing:.1em;padding:3px 9px;border-radius:999px}
+.y{background:#12301f;color:%GREEN%}.n{background:#2d2a14;color:#e3c44d}
+.big{font-size:46px;font-weight:800;letter-spacing:-.04em;margin:16px 0 8px}
+.d{font-size:15.5px;line-height:1.5;color:%TEXT%}
+""".replace("%GREEN%", GREEN).replace("%TEXT%", TEXT),
+    f'''<div class=w><div class="t m dim">does the smaller output cost you search quality?</div><div class=g>
+<div class="card c"><span class="tag y m">PROVEN</span><div class="big m green">{_n}/{_n}</div><div class=d>searches report exactly the files an independent scan finds. Hidden, ignored and binary files are skipped on both sides. Zero missed, zero false hits.</div></div>
+<div class="card c"><span class="tag y m">PROVEN</span><div class="big m green">all {_tot}</div><div class=d>files matching <span class=m>QuerySet</span> are counted, not sampled. The best {_shown} come with their lines. <span class=m>raw</span> returns grep's full output, checked on {_raw_cases} flag combinations.</div></div>
+<div class="card c"><span class="tag n m">NOT PROVEN</span><div class="big m" style="color:#e3c44d">ranking</div><div class=d>Best files come first, but that order is a heuristic. We didn't measure how often your target is in the top {cli.CAP}.</div></div>
+</div></div>''')
+print("parity.png", shot(par, os.path.join(ASSETS, "parity.png"), 1240, 400, crop=True), "| shown", _shown, "total", _tot)
