@@ -1,0 +1,90 @@
+import os
+
+from conftest import make_docx, needs_rg
+
+pytestmark = needs_rg
+
+
+def test_grep_finds_files_and_skips_vendored(run):
+    r = run("grep", "needle")
+    assert r.returncode == 0
+    assert "plan.md" in r.stdout and "app.py" in r.stdout
+    assert "node_modules" not in r.stdout
+
+
+def test_grep_no_match_exit_code(run):
+    assert run("grep", "zzz_not_present_zzz").returncode == 1
+
+
+def test_output_is_capped(run):
+    r = run("grep", "needle", "docs")
+    assert len(r.stdout) <= 8200, len(r.stdout)            # budget is 8000 bytes plus one notice line
+
+
+def test_read_range_and_limit(run):
+    r = run("read", "docs/plan.md", "1-2")
+    assert r.returncode == 0 and "# Plan" in r.stdout and "second line" not in r.stdout
+
+
+def test_secret_file_is_never_read_or_listed(run):
+    assert "fakefakefake" not in run("read", ".env").stdout
+    assert run("read", ".env").returncode != 0
+    g = run("grep", "fakefake")
+    assert "fakefakefake" not in g.stdout and ".env" not in g.stdout
+    assert ".env" not in run("name", "env").stdout.replace(".env.example", "")
+
+
+def test_secret_values_in_ordinary_files_are_redacted(run, project):
+    fake = "gh" + "p_" + "A" * 36
+    (project / "docs" / "notes.md").write_text(f"deploy with token {fake} then go home\n")
+    r = run("grep", "deploy")
+    assert fake not in r.stdout and "[REDACTED]" in r.stdout
+
+
+def test_keys_lists_names_never_values(run):
+    r = run("keys", ".env")
+    assert r.returncode == 0
+    assert "API_TOKEN" in r.stdout and "fakefakefake" not in r.stdout + r.stderr
+    assert "EMPTY_ONE" in r.stdout
+
+
+def test_keys_exit_code_per_name(run):
+    assert run("keys", ".env", "API_TOKEN").returncode == 0
+    assert run("keys", ".env", "EMPTY_ONE").returncode == 1
+    assert run("keys", ".env", "MISSING").returncode == 1
+
+
+def test_docx_is_searchable(run):
+    r = run("grep", "zebra")
+    assert r.returncode == 0 and "brief.docx" in r.stdout
+
+
+def test_docx_with_entity_declaration_is_refused(run, project):
+    bomb = '<!DOCTYPE d [<!ENTITY a "AAAAAAAAAAAAAAAAAAAA">]>'
+    make_docx(project / "docs" / "evil.docx", ["&a;&a;&a;"], extra=bomb)
+    r = run("grep", "AAAA")
+    assert "evil.docx" not in r.stdout                      # skipped, not parsed, not crashed
+    assert r.returncode in (0, 1)
+
+
+def test_root_defaults_to_git_root_from_subfolder(run, project):
+    r = run("grep", "needle", cwd=project / "src", env={"AGENTREAD_ROOT": ""})
+    assert r.returncode == 0 and "app.py" in r.stdout
+
+
+def test_raw_mode_matches_grep(run, project):
+    import shutil, subprocess
+    if not shutil.which("grep"):
+        return
+    mine = run("raw", "-rn", "needle", "docs/plan.md")
+    ref = subprocess.run(["grep", "-rn", "needle", "docs/plan.md"], cwd=project, capture_output=True, text=True)
+    assert mine.stdout == ref.stdout and mine.returncode == ref.returncode
+
+
+def test_outline_and_name(run):
+    assert "Plan" in run("outline", "docs/plan.md").stdout
+    assert "plan.md" in run("name", "plan").stdout
+
+
+def test_doctor_runs(run):
+    assert run("doctor").returncode == 0

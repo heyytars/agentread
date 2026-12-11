@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentread"
+dynamic = ["version"]
+description = "Token-capped, secret-safe file search and reading for coding agents. Wraps ripgrep."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = []
+keywords = ["ai-agents", "claude-code", "ripgrep", "grep", "context", "tokens", "secrets", "mcp"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development",
+  "Topic :: Utilities",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+agentread = "agentread.cli:entry"
+aread = "agentread.cli:entry"
+agentread-claude-hook = "agentread.hooks.claude_code:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "agentread.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,7 @@
+name: agentread-guard
+version: 0.1.0
+description: "Blocks commands that would print secret-file contents, and (opt-in) broad raw searches in folders listed in AGENTREAD_GUARD_DIRS."
+license: MIT
+provides_tools: []
+provides_hooks:
+  - pre_tool_call
