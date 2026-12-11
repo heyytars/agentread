@@ -13,7 +13,7 @@
 
 ## Demo
 
-<h2 align="center">Same search on Django: grep sends up to 3,821,379 characters, agentread at most 1,346.</h2>
+Same search on Django: grep sends up to 3,821,379 characters, agentread at most 1,346.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/hero.gif?v=7118ba0b02" width="880" alt="Animated side by side of grep and agentread running the same search on the Django repo">
@@ -21,7 +21,7 @@
 
 ## Context window
 
-<h2 align="center">One grep search can take 5x your agent's whole context window. agentread takes about 0.2%.</h2>
+One grep search can take 5x your agent's whole context window. agentread takes about 0.2%.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/context.png?v=5edfe4e9d0" width="880" alt="Bars showing one search as a share of a 200K-token context window, grep against agentread">
@@ -29,7 +29,7 @@
 
 ## Results
 
-<h2 align="center">95% less to read. No file missed in 120 checks. 0.37s a search.</h2>
+95% less to read. No file missed in 120 checks. 0.37s a search.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/stats.png?v=754f0c1472" width="880" alt="Three number cards: output reduction, files matched against an independent check, seconds per search">
@@ -37,7 +37,7 @@
 
 ## Search quality
 
-<h2 align="center">Finds the right file first 87% of the time, in the top 10 100%. Ties greeg, beats Semble and rg.</h2>
+Finds the right file first 87% of the time, in the top 10 100%. Ties greeg, beats Semble and rg.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/quality.png?v=3beb60e752" width="880" alt="Bar chart of four search tools on finding where a name is defined, with output size and time">
@@ -47,7 +47,7 @@ A tie with greeg on the first file, ahead from there, and half the output. greeg
 
 ## Completeness
 
-<h2 align="center">Cutting the output didn't cost completeness: 120 of 120 searches found every file.</h2>
+Cutting the output didn't cost completeness: 120 of 120 searches found every file.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/parity.png?v=c0c5372c68" width="880" alt="Three cards: searches matching an independent scan, files counted for one search, raw flag combinations matching grep">
@@ -67,7 +67,7 @@ pipx install agentread    # Python 3.9+ and ripgrep (brew install ripgrep)
 
 ## How it works
 
-<h2 align="center">Your agent reads 1,346 characters, not 215,277.</h2>
+Your agent reads 1,346 characters, not 215,277.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/flow.png?v=930471bce7" width="880" alt="Three boxes: your agent asks, agentread finds, ranks, caps and hides secrets, your agent reads the short result">
@@ -75,7 +75,7 @@ pipx install agentread    # Python 3.9+ and ripgrep (brew install ripgrep)
 
 ## Secrets
 
-<h2 align="center">cat .env is blocked. Key names are still one command away.</h2>
+cat .env is blocked. Key names are still one command away.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/secrets.png?v=8d884501cb" width="880" alt="Two terminal cards: cat .env blocked, agentread keys listing key names as set or empty">
