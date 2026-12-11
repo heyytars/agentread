@@ -634,6 +634,25 @@ def _grep_to_rg(argv):
     return out, pats, paths, recurse
 
 
+def _host_grep_is_gnu():
+    """raw mirrors the grep installed on this machine, and GNU and BSD grep differ in small ways."""
+    try:
+        r = subprocess.run(["grep", "--version"], capture_output=True, text=True, timeout=5)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return "GNU grep" in (r.stdout + r.stderr)      # macOS says "BSD grep, GNU compatible"
+
+
+def _prefix_names(paths):
+    """Does `grep -r` print file names for these operands? BSD grep: always. GNU grep: only when it
+    walks a directory or gets several operands (a single file operand prints bare lines)."""
+    if not _host_grep_is_gnu():
+        return True
+    if len(paths) != 1:
+        return True
+    return os.path.isdir(os.path.expanduser(paths[0]))
+
+
 def cmd_raw(argv):
     """Grep-compatible mode: same flags, same exit codes (0 match / 1 none / 2 error), unfiltered output.
     Deviations, deliberately: secret-named files are skipped (AGENTREAD_RAW_SECRETS=1 to include them) and
@@ -645,8 +664,8 @@ def cmd_raw(argv):
     fast = os.environ.get("AGENTREAD_RAW_FAST") == "1"
     if not fast:
         args += ["--threads", "1"]                          # grep's output order; parallel order differs
-    if recurse and not any(o in ("--no-filename",) for o in out):
-        args.append("--with-filename")                      # grep -r always prefixes the file name
+    if recurse and not any(o in ("--no-filename",) for o in out) and _prefix_names(paths):
+        args.append("--with-filename")
     if os.environ.get("AGENTREAD_RAW_SECRETS") != "1":
         for p in SECRET_NAMES:
             args += ["-g", "!" + p]
@@ -699,7 +718,8 @@ def cmd_raw(argv):
                             + ["-e", out2[out2.index("-e") + 1]] + real_paths,
                             capture_output=True, text=True, errors="replace", **rwd)
         named = text
-        if mode_h:                       # no filenames in the output: re-run named just to classify
+        single = (not recurse) and len(real_paths) == 1
+        if mode_h or single:             # no filenames in the output: re-run named just to classify
             hr = subprocess.run([a for a in args if a != "--no-filename"] + ["--with-filename"]
                                 + [a for a in out2 if a != "--no-filename"]
                                 + (["--"] if real_paths else []) + real_paths,
@@ -711,7 +731,7 @@ def cmd_raw(argv):
         fl = subprocess.run([RG, "--no-config", "--no-require-git", "-uu", "--threads", "1", "--files"]
                             + gargs + real_paths, capture_output=True, text=True, errors="replace", **rwd)
         order = fl.stdout.splitlines()
-    if mode_c:
+    if mode_c and recurse:
         counts = {}
         for line in text.splitlines():
             f, _, n = line.rpartition(":")
@@ -719,10 +739,10 @@ def cmd_raw(argv):
         for f in bin_files:
             counts.setdefault(f, "1")
         text = "".join(f"{f}:{counts.get(f, '0')}\n" for f in order)
-    elif mode_l and bin_files:
+    elif mode_l and bin_files and recurse:
         have = set(text.splitlines())
         text = "".join(f + "\n" for f in order if f in have or f in bin_files)
-    elif bin_files:
+    elif bin_files and recurse:
         if mode_h:                       # rebuild with filenames to place the markers, then strip them
             hargs = [a for a in args if a != "--no-filename"] + ["--with-filename"]
             hr = subprocess.run(hargs + [a for a in out2 if a != "--no-filename"]
@@ -745,6 +765,8 @@ def cmd_raw(argv):
                 hit = next((f for f in order if line.startswith(f + ":") or line.startswith(f + "-")), None)
                 tail.append(line[len(hit) + 1:] if hit else line)
             text = "".join(x + "\n" for x in tail)
+    if bin_files and not recurse and not mode_c:
+        text = "".join(f"Binary file {f} matches\n" for f in bin_files) + text
     sys.stdout.write(text)
     sys.stderr.write(r.stderr)
     return r.returncode

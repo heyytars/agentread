@@ -72,13 +72,40 @@ def test_root_defaults_to_git_root_from_subfolder(run, project):
     assert r.returncode == 0 and "app.py" in r.stdout
 
 
-def test_raw_mode_matches_grep(run, project):
-    import shutil, subprocess
+import shutil
+import subprocess
+
+import pytest
+
+RAW_CASES = [
+    ["-rn", "needle", "docs/plan.md"],
+    ["-rn", "needle", "docs"],
+    ["-rln", "needle", "docs"],
+    ["-rl", "needle", "docs", "src"],
+    ["-c", "needle", "docs/plan.md"],
+    ["-rc", "needle", "docs/plan.md", "docs/other.md"],
+    ["-in", "NEEDLE", "docs/plan.md"],
+    ["-wn", "second", "docs/plan.md"],
+    ["-Fn", "needle appears", "docs/plan.md"],
+    ["-vn", "needle", "docs/plan.md"],
+    ["-n", "-A1", "quarterly", "docs/plan.md"],
+    ["-n", "-B1", "second", "docs/plan.md"],
+    ["-on", "ne*dle", "docs/plan.md"],
+    ["-hn", "needle", "docs/plan.md", "src/app.py"],
+    ["-n", "needle", "docs/plan.md", "src/app.py"],
+    ["-q", "needle", "docs/plan.md"],
+    ["-n", "zzz_not_present", "docs/plan.md"],
+]
+
+
+@pytest.mark.parametrize("args", RAW_CASES, ids=lambda a: " ".join(a))
+def test_raw_matches_host_grep(run, project, args):
+    """`raw` mirrors the grep installed on this machine: same output, same exit code."""
     if not shutil.which("grep"):
-        return
-    mine = run("raw", "-rn", "needle", "docs/plan.md")
-    ref = subprocess.run(["grep", "-rn", "needle", "docs/plan.md"], cwd=project, capture_output=True, text=True)
-    assert mine.stdout == ref.stdout and mine.returncode == ref.returncode
+        pytest.skip("no grep")
+    mine = run("raw", *args)
+    ref = subprocess.run(["grep", *args], cwd=project, capture_output=True, text=True)
+    assert (mine.stdout, mine.returncode) == (ref.stdout, ref.returncode)
 
 
 def test_outline_and_name(run):
