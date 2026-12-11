@@ -11,11 +11,15 @@
   <img alt="Linux and macOS" src="https://img.shields.io/badge/linux%20%7C%20macOS-tested-3ddc84?labelColor=101412">
 </p>
 
+## Demo
+
 <h2 align="center">Same search on Django: grep sends up to 3,821,379 characters, agentread at most 1,346.</h2>
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/hero.gif?v=7118ba0b02" width="880" alt="Animated side by side of grep and agentread running the same search on the Django repo">
 </p>
+
+## Context window
 
 <h2 align="center">One grep search can take 5x your agent's whole context window. agentread takes about 0.2%.</h2>
 
@@ -23,11 +27,15 @@
   <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/context.png?v=5edfe4e9d0" width="880" alt="Bars showing one search as a share of a 200K-token context window, grep against agentread">
 </p>
 
+## Results
+
 <h2 align="center">95% less to read. No file missed in 120 checks. 0.37s a search.</h2>
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/stats.png?v=754f0c1472" width="880" alt="Three number cards: output reduction, files matched against an independent check, seconds per search">
 </p>
+
+## Search quality
 
 <h2 align="center">Finds the right file first 87% of the time, in the top 10 100%. Ties greeg, beats Semble and rg.</h2>
 
@@ -36,6 +44,8 @@
 </p>
 
 A tie with greeg on the first file, ahead from there, and half the output. greeg is faster.
+
+## Completeness
 
 <h2 align="center">Cutting the output didn't cost completeness: 120 of 120 searches found every file.</h2>
 
@@ -55,11 +65,15 @@ Need everything? `agentread raw` is grep-compatible, uncapped.
 pipx install agentread    # Python 3.9+ and ripgrep (brew install ripgrep)
 ```
 
+## How it works
+
 <h2 align="center">Your agent reads 1,346 characters, not 215,277.</h2>
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/flow.png?v=930471bce7" width="880" alt="Three boxes: your agent asks, agentread finds, ranks, caps and hides secrets, your agent reads the short result">
 </p>
+
+## Secrets
 
 <h2 align="center">cat .env is blocked. Key names are still one command away.</h2>
 
