@@ -131,6 +131,7 @@ Smart mode (`grep`, `name`, `map`, ...) skips hidden folders, anything in `.giti
 - It searches text and regexes. It is not semantic search and has no index.
 - Slower than plain `rg` on a single call (Python startup, about 0.15 s).
 - The guard checks the commands an agent types. It cannot see inside `bash -c "..."`, a script the agent writes and runs, or `python -c`. The `Grep` and `Glob` tools of Claude Code are not covered. Treat it as a seatbelt.
+- `raw` mirrors the grep installed on your machine (GNU or BSD, they differ in small ways such as when a file name is printed). 17 flag combinations are compared against the host grep on every CI run, on both Linux and macOS. Flags outside those 17 are translated to ripgrep but not covered by a parity test. If you find a difference, open an issue.
 - `grep -rc` is allowed but prints one line per file, which can be long in a big tree.
 - `.doc`, `.rtf` and `.pages` need macOS. Windows is untested.
 - Token figures use characters / 3.8, not a real tokenizer.
