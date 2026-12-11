@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>agentread: the same search, replayed</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <style>
   :root {
     --bg: #0a0c0b; --panel: #101412; --edge: #1f2823; --text: #d9e0db; --dim: #7a877f; --faint: #3a4540;
@@ -15,7 +16,7 @@
   main { width: 1200px; max-width: 100%; margin: 0 auto; padding: 36px 32px 40px; }
   header { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
   .brand { font: 700 22px var(--mono); letter-spacing: -0.02em; }
-  .brand i { display: inline-block; width: 11px; height: 22px; background: var(--ok); margin-right: 9px; vertical-align: -3px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
   .tag { color: var(--dim); font-size: 14px; }
   nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 22px 0 18px; align-items: center; }
   nav .lbl { color: var(--dim); font: 12px var(--mono); text-transform: uppercase; letter-spacing: .14em; margin-right: 6px; }
@@ -65,7 +66,7 @@
 <body>
 <main>
   <header>
-    <div class="brand"><i></i>agentread</div>
+    <div class="brand"><img src="assets/logo.svg" alt="" width="34" height="34">agentread</div>
     <div class="tag">Same repo, same question. What does your agent have to read?</div>
   </header>
   <nav id="chips" aria-label="Pick a search"><span class="lbl">search</span></nav>
