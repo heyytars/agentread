@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agentread: the same search, replayed</title>
+<style>
+  :root {
+    --bg: #0a0c0b; --panel: #101412; --edge: #1f2823; --text: #d9e0db; --dim: #7a877f; --faint: #3a4540;
+    --grep: #ff6b5e; --ok: #3ddc84; --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: var(--bg); color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  main { width: 1200px; max-width: 100%; margin: 0 auto; padding: 36px 32px 40px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
+  .brand { font: 700 22px var(--mono); letter-spacing: -0.02em; }
+  .brand i { display: inline-block; width: 11px; height: 22px; background: var(--ok); margin-right: 9px; vertical-align: -3px; }
+  .tag { color: var(--dim); font-size: 14px; }
+  nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 22px 0 18px; align-items: center; }
+  nav .lbl { color: var(--dim); font: 12px var(--mono); text-transform: uppercase; letter-spacing: .14em; margin-right: 6px; }
+  nav button { font: 13px var(--mono); color: var(--dim); background: transparent; border: 1px solid var(--edge); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+  nav button:hover { color: var(--text); border-color: var(--faint); }
+  nav button[aria-pressed="true"] { color: #04130a; background: var(--ok); border-color: var(--ok); font-weight: 700; }
+  .stage { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .pane { background: var(--panel); border: 1px solid var(--edge); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 11px 14px; border-bottom: 1px solid var(--edge); font: 13px var(--mono); color: var(--dim); white-space: nowrap; overflow: hidden; }
+  .bar b { color: var(--text); font-weight: 600; }
+  .dots { display: flex; gap: 6px; margin-right: 6px; }
+  .dots span { width: 9px; height: 9px; border-radius: 50%; background: var(--faint); }
+  .body { height: 297px; padding: 12px 14px; overflow: hidden; position: relative; }
+  .body pre { font: 13px/1.5 var(--mono); white-space: pre; color: var(--dim); }
+  .grep .body { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22%); mask-image: linear-gradient(180deg, transparent 0, #000 22%); }
+  .ar .body { -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent 100%); mask-image: linear-gradient(180deg, #000 80%, transparent 100%); }
+  .body::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 56px; background: linear-gradient(90deg, transparent, var(--panel)); pointer-events: none; }
+  #gl { position: absolute; left: 14px; right: 14px; bottom: 12px; }
+  #gl .hit { color: #c9a39e; }
+  #ar .hdr { color: var(--ok); }
+  #ar .ln { color: var(--text); }
+  .meter { padding: 14px 16px 16px; border-top: 1px solid var(--edge); }
+  .num { font: 700 38px/1 var(--mono); letter-spacing: -0.03em; }
+  .grep .num { color: var(--grep); } .ar .num { color: var(--ok); }
+  .num small { font: 500 13px var(--mono); color: var(--dim); letter-spacing: 0; margin-left: 8px; }
+  .sub { font: 12px var(--mono); color: var(--dim); margin: 8px 0 10px; }
+  .track { height: 8px; background: #161c19; border-radius: 4px; overflow: hidden; }
+  .fill { height: 100%; width: 0; border-radius: 4px; }
+  .grep .fill { background: var(--grep); } .ar .fill { background: var(--ok); }
+  .result { margin-top: 18px; display: flex; gap: 28px; align-items: center; justify-content: space-between; border: 1px solid var(--edge); border-radius: 12px; padding: 18px 22px; background: var(--panel); min-height: 92px; opacity: 0; transition: opacity .4s; }
+  .result.on { opacity: 1; }
+  .big { font: 800 44px/1 var(--mono); color: var(--ok); letter-spacing: -0.03em; white-space: nowrap; }
+  .why { font-size: 15px; line-height: 1.45; flex: 1; }
+  .why em { color: var(--dim); font-style: normal; display: block; font-size: 13px; margin-top: 4px; }
+  .tryit { margin-top: 18px; display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; color: var(--dim); font-size: 13px; }
+  .tryit code { font: 14px var(--mono); color: var(--text); background: var(--panel); border: 1px solid var(--edge); border-radius: 8px; padding: 10px 14px; display: block; overflow-x: auto; white-space: nowrap; }
+  .tryit button { font: 600 13px var(--mono); background: transparent; color: var(--text); border: 1px solid var(--faint); border-radius: 8px; padding: 10px 16px; cursor: pointer; }
+  .tryit button:hover { border-color: var(--ok); color: var(--ok); }
+  .note { margin-top: 14px; font-size: 12px; color: var(--dim); line-height: 1.5; }
+  body.still .result { transition: none; }
+  body.bare .tryit, body.bare .note, body.bare nav .ctl { display: none; }
+  body.bare main { padding-bottom: 28px; }
+  @media (max-width: 820px) { .stage { grid-template-columns: 1fr; } .result { flex-direction: column; align-items: flex-start; } .tryit { grid-template-columns: 1fr; } header { flex-direction: column; } main { padding: 22px 16px; } }
+  @media (prefers-reduced-motion: reduce) { .result { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><i></i>agentread</div>
+    <div class="tag">Same repo, same question. What does your agent have to read?</div>
+  </header>
+  <nav id="chips" aria-label="Pick a search"><span class="lbl">search</span></nav>
+  <section class="stage" aria-live="polite">
+    <div class="pane grep">
+      <div class="bar"><div class="dots"><span></span><span></span><span></span></div><span id="gcmd"></span></div>
+      <div class="body"><pre id="gl"></pre></div>
+      <div class="meter">
+        <div class="num"><span id="gnum">0</span><small>chars</small></div>
+        <div class="sub" id="gsub">&nbsp;</div>
+        <div class="track"><div class="fill" id="gfill"></div></div>
+      </div>
+    </div>
+    <div class="pane ar">
+      <div class="bar"><div class="dots"><span></span><span></span><span></span></div><span id="acmd"></span></div>
+      <div class="body"><pre id="ar"></pre></div>
+      <div class="meter">
+        <div class="num"><span id="anum">0</span><small>chars</small></div>
+        <div class="sub" id="asub">&nbsp;</div>
+        <div class="track"><div class="fill" id="afill"></div></div>
+      </div>
+    </div>
+  </section>
+  <section class="result" id="result">
+    <div class="big" id="pct"></div>
+    <div class="why" id="why"></div>
+  </section>
+  <section class="tryit">
+    <code id="cmd">agentread demo "QuerySet"</code>
+    <button id="copy" type="button">Copy command</button>
+  </section>
+  <p class="note" id="note"></p>
+</main>
+<script src="demo-data.js"></script>
+<script>
+(function () {
+  var D = window.DEMO, Q = D.queries, T_END = 5.3, HOLD = 2.6, CAP = 30000;
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = function (n) { return Math.round(n).toLocaleString("en-US"); };
+  var clamp = function (x) { return Math.max(0, Math.min(1, x)); };
+  var ease = function (x) { return 1 - Math.pow(1 - x, 3); };
+  var params = new URLSearchParams(location.search);
+  var still = params.has("t");
+  if (params.has("bare")) document.body.classList.add("bare");
+  if (still) document.body.classList.add("still");
+  var cur = Math.min(Q.length - 1, Math.max(0, parseInt(params.get("q") || "0", 10) || 0));
+  var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  $("note").textContent = "Replay of real runs on " + D.corpus + " @ " + D.commit + " (" + fmt(D.files) + " tracked files), recorded " + D.date +
+    ". Sizes, line counts and times are measured; the streaming is sped up. Tokens are estimated as characters / 3.8. " +
+    "Run it on your own code: agentread demo \"QUERY\".";
+
+  var chips = $("chips");
+  Q.forEach(function (q, i) {
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = q.q; b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", function () { select(i); });
+    chips.appendChild(b);
+  });
+  $("copy").addEventListener("click", function () {
+    var t = $("cmd").textContent, done = function () { $("copy").textContent = "Copied"; setTimeout(function () { $("copy").textContent = "Copy command"; }, 1400); };
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(done); else done();
+  });
+
+  function arLines(q) { return q.agentread.text.split("\n"); }
+  // All text goes in through textContent: the captured output is other people's code and must never be parsed as markup.
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
+  function span(cls, text) { var e = document.createElement("span"); if (cls) e.className = cls; e.textContent = text; return e; }
+  function cmdline(node, text) { clear(node).appendChild(span("", "")); node.firstChild.appendChild(document.createElement("b")).textContent = "$"; node.appendChild(document.createTextNode(" " + text)); }
+  function typed(s, p) { return s.slice(0, Math.floor(s.length * clamp(p))); }
+
+  function render(qi, t) {
+    var q = Q[qi], G = q.grep, A = q.agentread;
+    Array.prototype.forEach.call(chips.querySelectorAll("button"), function (b, i) { b.setAttribute("aria-pressed", String(i === qi)); });
+    var gc = 'grep -rn "' + q.q + '" .', ac = 'agentread grep "' + q.q + '"';
+    cmdline($("gcmd"), typed(gc, t / 0.5));
+    cmdline($("acmd"), typed(ac, t / 0.5));
+    $("cmd").textContent = 'agentread demo "' + q.q + '"';
+
+    // grep side: stream the first captured lines, count up to the real totals
+    var pg = reduced ? 1 : ease(clamp((t - 0.6) / 3.6));
+    var n = Math.floor(pg * q.preview.length);
+    var show = q.preview.slice(Math.max(0, n - 14), n);
+    $("gl").textContent = show.join("\n");
+    $("gnum").textContent = fmt(G.chars * pg);
+    $("gsub").textContent = "\u2248 " + fmt(G.chars / 3.8 * pg) + " tokens \u00b7 " + fmt(G.lines * pg) + " lines" + (pg >= 1 ? " \u00b7 " + G.secs.toFixed(2) + " s" : "");
+    var gmax = Math.max(G.chars, A.chars);
+    $("gfill").style.width = (100 * G.chars * pg / gmax) + "%";
+
+    // agentread side: answers fast, shows its whole (capped) output
+    var pa = reduced ? 1 : clamp((t - 0.9) / 0.5);
+    var lines = arLines(q).slice(0, 14), k = Math.ceil(pa * lines.length);
+    var ar = clear($("ar"));
+    lines.slice(0, k).forEach(function (l, i) {
+      if (i) ar.appendChild(document.createTextNode("\n"));
+      ar.appendChild(span(/^\S/.test(l) ? "hdr" : "ln", l));
+    });
+    $("anum").textContent = fmt(A.chars * pa);
+    $("asub").textContent = "\u2248 " + fmt(A.chars / 3.8 * pa) + " tokens \u00b7 " + fmt(A.lines * pa) + " lines" + (pa >= 1 ? " \u00b7 " + A.secs.toFixed(2) + " s" : "");
+    $("afill").style.width = (100 * A.chars * pa / gmax) + "%";
+
+    // verdict
+    var saved = 1 - A.chars / G.chars, small = G.chars < 5000, on = t >= 4.5 || reduced;
+    var capped = G.chars > CAP ? 1 - A.chars / CAP : 0;
+    $("pct").textContent = small ? Math.round(saved * 100) + "% less" : (saved >= 0.995 ? ">99%" : Math.round(saved * 100) + "% less");
+    var why = clear($("why"));
+    if (small) {
+      why.appendChild(document.createTextNode("A small search. grep sent " + fmt(G.chars) + " characters, so there is little to save. agentread matters on the big ones."));
+    } else {
+      why.appendChild(document.createTextNode("grep sent " + fmt(G.chars) + " characters, agentread " + fmt(A.chars) + "."));
+      var em = document.createElement("em");
+      em.textContent = "If your tool cuts shell output at " + fmt(CAP) + " chars: " + Math.round(capped * 100) + "% less. agentread is not faster than rg (" + A.secs.toFixed(2) + " s vs " + q.rg.secs.toFixed(2) + " s).";
+      why.appendChild(em);
+    }
+    $("result").classList.toggle("on", on);
+  }
+
+  function select(i) { cur = i; start = performance.now(); if (reduced) render(cur, T_END); }
+  var start = performance.now();
+  if (still) { render(cur, parseFloat(params.get("t"))); return; }
+  if (reduced) { render(cur, T_END); return; }
+  (function tick(now) {
+    var t = (now - start) / 1000;
+    if (t > T_END + HOLD) { start = now; cur = (cur + 1) % Q.length; t = 0; }
+    render(cur, Math.min(t, T_END + 1));
+    requestAnimationFrame(tick);
+  })(performance.now());
+})();
+</script>
+</body>
+</html>

@@ -25,7 +25,7 @@ def timed(cmd):
     return len(r.stdout), time.time() - t
 
 
-print(f"corpus: {root}\ncap assumption: {CAP:,} chars   tokens = chars / 3.8\n")
+print(f"corpus: {os.path.basename(root)}\ncap assumption: {CAP:,} chars   tokens = chars / 3.8\n")
 print(f"{'query':18}{'grep -rn chars':>16}{'rg -n chars':>14}{'agentread chars':>17}{'grep s':>8}{'rg s':>7}{'agentread s':>13}")
 tot = {"g": 0, "gc": 0, "r": 0, "rc": 0, "a": 0}
 for q in queries:

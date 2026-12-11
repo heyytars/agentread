@@ -1,0 +1,8 @@
+oracle: 5667 files for smart mode, 5729 tracked text files for raw mode (7109 tracked)
+
+band                     tokens  raw == oracle  grep no false hitreported total == oracle
+rare (1-3 files)             40        40/40              40/40                  40/40  
+mid (4-15 files)             40        40/40              40/40                  40/40  
+common (16-400 files)        40        40/40              40/40                  40/40  
+
+ALL MATCH over 120 tokens, 5667 files

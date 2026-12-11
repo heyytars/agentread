@@ -13,6 +13,7 @@
                                stdin). Skips secret-named files (AGENTREAD_RAW_SECRETS=1 to include).
   agentread keys <file> [NAME]     names-only view of a secret/.env file: KEY set|empty, never values
                                (with NAME: exit 0 if set, 1 if empty/missing)
+  agentread demo QUERY [DIR]    run grep, rg and agentread live on your code and compare what each sends
   agentread doctor                 self-check
 
 Flags: -n N (hit cap, max 50)   -i (ignore case)   -w (whole word)   -F (fixed string)
@@ -812,11 +813,137 @@ def cmd_keys(p, name=None):
     return 0
 
 
+def _stream_run(cmd, cwd, env=None, timeout=60, limit=200_000_000, keep=12):
+    """Run a command and count its output without holding it in memory. Keeps the first `keep` lines."""
+    import codecs
+    import threading
+    t0 = time.time()
+    proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    state = {"timed_out": False}
+
+    def _kill():
+        state["timed_out"] = True
+        proc.kill()
+
+    timer = threading.Timer(timeout, _kill)
+    timer.start()
+    dec = codecs.getincrementaldecoder("utf-8")("replace")
+    chars = lines = 0
+    head, buf, capped = [], "", False
+    try:
+        while True:
+            chunk = proc.stdout.read(1 << 16)
+            if not chunk:
+                break
+            text = dec.decode(chunk)
+            chars += len(text)
+            lines += text.count("\n")
+            if len(head) < keep:
+                buf += text
+                parts = buf.split("\n")
+                while len(parts) > 1 and len(head) < keep:
+                    head.append(parts.pop(0))
+                buf = "\n".join(parts)
+            if chars > limit:
+                capped = True
+                break
+    finally:
+        timer.cancel()
+        proc.kill()
+        proc.wait()
+    return {"chars": chars, "lines": lines, "secs": time.time() - t0, "head": head,
+            "timed_out": state["timed_out"], "capped": capped}
+
+
+def cmd_demo(argv):
+    """Run plain grep, rg and agentread on the same query, live, and show what each would send an agent."""
+    cap = 30000
+    rest = []
+    i = 0
+    while i < len(argv):
+        if argv[i] == "--cap" and i + 1 < len(argv) and argv[i + 1].isdigit():
+            cap = int(argv[i + 1]); i += 2
+        else:
+            rest.append(argv[i]); i += 1
+    if not rest:
+        die("usage: agentread demo QUERY [DIR] [--cap CHARS]")
+    query = rest[0]
+    base = os.path.realpath(os.path.expanduser(rest[1])) if len(rest) > 1 else ROOT
+    if not os.path.isdir(base):
+        die(f"not a directory: {rest[1] if len(rest) > 1 else base}")
+    if not RG:
+        die("ripgrep is not installed")
+    color = sys.stdout.isatty() and not os.environ.get("NO_COLOR")
+    live = sys.stdout.isatty()
+
+    def c(code, text):
+        return f"\033[{code}m{text}\033[0m" if color else text
+
+    # Safety: the plain-grep side never reads secret files or .git, so the demo cannot print a secret.
+    secret_ex = [f"--exclude={p}" for p in SECRET_NAMES]
+    secret_rg = [x for p in SECRET_NAMES for x in ("-g", "!" + p)]
+    env = dict(os.environ, AGENTREAD_ROOT=base)
+    rows = [
+        ("grep -rn", ["grep", "-rnI", "--exclude-dir=.git", *secret_ex, "-e", query, "."], None),
+        ("rg -n", [RG, "--no-config", "-n", *secret_rg, "-e", query, "."], None),
+        ("agentread grep", [sys.executable, "-m", "agentread", "grep", query, "."], env),
+    ]
+    print(f"\n  {c('1', 'agentread demo')}  {c('36', repr(query))}  in {base}\n")
+    results = []
+    for label, cmd, e in rows:
+        if live:
+            sys.stdout.write(f"  running {label} ...")
+            sys.stdout.flush()
+        r = _stream_run(cmd, base, e)
+        results.append((label, r))
+        if live:
+            sys.stdout.write("\r\033[K")
+    biggest = max(r["chars"] for _, r in results) or 1
+    width = 34
+    print(f"  {'':16}{'':{width + 2}}{'chars':>12}{'tokens':>10}{'time':>8}")
+    for label, r in results:
+        n = max(1, round(width * r["chars"] / biggest)) if r["chars"] else 0
+        bar = "█" * n + " " * (width - n)
+        paint = "32" if label.startswith("agentread") else "31"
+        mark = "+" if r["capped"] else ""
+        note = "  (timed out)" if r["timed_out"] else ""
+        print(f"  {label:<16}{c(paint, bar)}  {r['chars']:>10,}{mark}{r['chars'] / 3.8:>10,.0f}{r['secs']:>7.2f}s{note}")
+    g, a = results[0][1], results[2][1]
+    print()
+    if not g["chars"]:
+        print("  no matches. Try a word that exists in this folder.\n")
+        return 1
+    saved = 1 - a["chars"] / g["chars"]
+    if g["chars"] < 5000:
+        print(f"  {c('1', 'Small search.')} grep sent {g['chars']:,} chars, so there is little to save. "
+              f"agentread matters on the big ones.")
+    else:
+        headline = "{:.0%} less".format(saved)
+        print("  " + c("1", headline) + " than grep -rn ({:,} to {:,} chars).".format(g["chars"], a["chars"]))
+        if g["chars"] > cap:
+            capped = 1 - a["chars"] / cap if a["chars"] < cap else 0
+            print(f"  If your agent tool cuts shell output at {cap:,} chars: {capped:.0%} less "
+                  f"({cap:,} to {a['chars']:,}). Change it with --cap.")
+    print(c("2", "  tokens are estimated as chars / 3.8. grep excludes .git and secret files so this demo can never print one."))
+    note_g = "(first 5 of {:,} lines)".format(g["lines"])
+    print("\n  " + c("1", "what grep -rn would send") + " " + c("2", note_g))
+    for line in g["head"][:5]:
+        print("    " + c("31", redact(line)[:112]))
+    note_a = "(first 10 of {:,} lines)".format(a["lines"])
+    print("\n  " + c("1", "what agentread sends") + " " + c("2", note_a))
+    for line in a["head"][:10]:
+        print("    " + c("32", redact(line)[:112]))
+    print()
+    return 0
+
+
 def main():
     global CAP
     a = sys.argv[1:]
     if a and a[0] in ("raw", "g"):        # grep-compatible mode: no flag stripping, no budget
         return cmd_raw(a[1:])
+    if a and a[0] == "demo":
+        return cmd_demo(a[1:])
     flags = ["-S"]
     for f in ("-i", "-w", "-F"):
         if f in a:

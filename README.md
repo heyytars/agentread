@@ -1,151 +1,118 @@
-# agentread
+<h1 align="center">agentread</h1>
 
-**Stop your coding agent from burning tokens on search, and from reading your secrets.**
+<p align="center"><b>Search for coding agents that doesn't burn your tokens or read your secrets.</b></p>
 
-One `grep -rn` in a real repo can dump hundreds of thousands of characters into your agent's context. That text is billed on every later turn of the session, and it pushes the useful parts out. `agentread` is a small command your agent runs instead. It returns the 15 files that matter, ranked, in under 8 KB, and it never prints a secret.
+<p align="center">
+  <a href="https://github.com/heyytars/agentread/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/heyytars/agentread/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-3ddc84?labelColor=101412">
+  <img alt="MIT" src="https://img.shields.io/badge/license-MIT-3ddc84?labelColor=101412">
+  <img alt="Linux and macOS" src="https://img.shields.io/badge/linux%20%7C%20macOS-tested-3ddc84?labelColor=101412">
+</p>
 
-```
-$ agentread grep QuerySet
-docs/ref/models/querysets.txt  (203 hits)
-  2: ``QuerySet`` API reference
-  7: This document describes the details of the ``QuerySet`` API. It builds on the
-docs/ref/contrib/gis/geoquerysets.txt  (4 hits)
-  2: GIS QuerySet API Reference
-  948: Returns the extent of all ``geo_field`` in the ``QuerySet`` as a 4-tuple,
-tests/async/test_async_queryset.py  (5 hits)
-  ...
-... +323 more files (total 330): docs/releases/1.6.txt, docs/topics/db/managers.txt, docs/topics/db/exam ...
-```
+<p align="center">
+  <img src="docs/assets/hero.gif" width="880" alt="Animated side by side: grep sends 3,821,379 characters, agentread sends 1,285 for the same search on the Django repo">
+</p>
 
-## The numbers
+<p align="center"><sub>A real search on the Django repo, replayed from recorded runs. Sizes and times are measured.</sub></p>
 
-Measured on a public repo (Django, 7,109 tracked files). Re-run them yourself: `scripts/bench.py`.
+One `grep -rn` in a real repo can put hundreds of thousands of characters into your agent's context. You pay for them on every later turn, and they push the useful parts out. `agentread` returns the 15 files that matter, ranked, in under 8 KB. It also keeps `.env` values out of the transcript.
 
-| 7 typical queries | Characters returned |
+<p align="center">
+  <img src="docs/assets/stats.png" width="880" alt="95% fewer characters than grep, 120 of 120 searches matched an independent oracle, 0.24 seconds per search">
+</p>
+
+## See it yourself
+
+| | |
 |---|---|
-| `grep -rn` | 4,501,571 |
-| `rg -n` | 4,405,763 |
-| `agentread grep` | **8,599** |
-
-Agent tools truncate shell output, so the fair comparison is against a capped result. If your tool cuts output at 30,000 characters (an assumption, change it with `BENCH_CAP`), `agentread` still returns **95% fewer characters**, about 5,800 tokens saved per query (tokens are estimated as characters / 3.8).
-
-**What this does not do for you.** It is not faster than `rg`: about 0.24 s per call against 0.10 s, because Python starts up. And most searches are small. In the author's own agent logs (202 real calls), the median call saved only 174 tokens. The savings come from the 1 in 4 searches that would have returned more than 2,000 tokens, and those few calls were 91% of the total. On those logs the overall cut was 93%. `agentread` doesn't help every search. It stops the one that wrecks a session.
-
-## It does not miss files
-
-A search tool that saves tokens by dropping results is worse than none. So the repo ships a checker that does not use ripgrep or `agentread` as its oracle:
-
-```
-git clone --depth 1 https://github.com/django/django.git /tmp/django
-python scripts/verify_recall.py /tmp/django
-```
-
-It samples 120 identifiers (rare, mid and common) and compares the results with a plain Python scan of the same files. On Django: **120 of 120** match on all three checks.
-
-| Check | Result |
-|---|---|
-| `agentread raw -rlF TOKEN .` returns exactly the files `grep -r` would | 120 / 120 |
-| `agentread grep TOKEN` never names a file that doesn't contain it | 120 / 120 |
-| The total it reports equals the true number of matching files | 120 / 120 |
+| **In your terminal, on your code** | `agentread demo "TODO"` runs grep, rg and agentread live and shows what each one would send your agent |
+| **In your browser, nothing to install** | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/heyytars/agentread?quickstart=1) opens a terminal with the demo already running on Django |
+| **Replay, no install** | [Pick a search and watch both run](https://heyytars.github.io/agentread/demo.html) |
 
 ## Install
 
-Needs Python 3.9+ and [ripgrep](https://github.com/BurntSushi/ripgrep#installation).
-
-```
-pipx install git+https://github.com/heyytars/agentread
-agentread doctor
+```sh
+pipx install git+https://github.com/heyytars/agentread    # needs Python 3.9+ and ripgrep
+agentread demo "TODO"                                     # try it on the repo you are in
 ```
 
-PDF search needs `pdftotext` (poppler). DOCX and ODT work with no extra tools.
+## What your agent runs
 
-## Use
-
-```
-agentread grep REGEX [DIR]     ranked hits, best files first, at most 2 lines per file
-agentread name TEXT [DIR]      files whose name contains TEXT, newest first
-agentread read FILE [A-B]      a line range (default 1-80, at most 200 lines per call)
-agentread outline FILE         headings and definitions with line numbers
-agentread map [DIR]            folders and files with a one-line gist
-agentread recent [DIR] [days]  files changed in the last N days
-agentread raw [grep flags]     grep-compatible mode: same flags, same exit codes, no cap
-agentread keys FILE [NAME]     key names of a .env file: set or empty, never values
-agentread doctor               self-check
+```sh
+agentread grep "QuerySet"          # ranked hits, best files first, 2 lines each
+agentread read src/db.py 40-120    # a line range, at most 200 lines per call
+agentread name settings            # files by name
+agentread outline src/db.py        # headings and definitions
+agentread keys .env STRIPE_KEY     # is it set? exit 0 or 1, never prints the value
+agentread raw -rn foo src          # grep-compatible, no cap, for when you need everything
 ```
 
-Output is capped at 8,000 bytes per call. Every capped result says how much was cut, so the agent knows what it did not see. The short alias is `aread`.
-
-Tell your agent about it once, in `CLAUDE.md` or `AGENTS.md`:
+Tell your agent once, in `CLAUDE.md` or `AGENTS.md`:
 
 ```
-Search the repo with `agentread grep REGEX DIR`, read files with `agentread read FILE A-B`.
-Use `agentread raw` only when you need the full, unfiltered grep output.
-To check whether a key in a .env file is set, use `agentread keys FILE NAME`.
+Search with `agentread grep REGEX DIR` and read with `agentread read FILE A-B`.
+Check a .env key with `agentread keys FILE NAME`. Use `agentread raw` only for full grep output.
 ```
 
-## Keep secrets out of the transcript
+## Secrets
 
-Whatever a command prints is sent to your model provider and stored in the session log. Agents read `.env` files more often than you would expect. `agentread` has two protections.
+Whatever a command prints goes to your model provider and into the session log. `agentread` never lists, searches or prints files like `.env`, `*.pem` and `id_rsa`, and replaces secret-shaped strings in other files with `[REDACTED]`. A hook can also stop an agent from running `cat .env` in the first place.
 
-**In the tool.** Files named `.env`, `*.pem`, `*.key`, `id_rsa*`, `.npmrc` and similar are never listed, searched or printed. Secret-shaped strings in other files (API keys, tokens, private key headers) are replaced with `[REDACTED]`.
-
-**As a hook.** A guard stops commands that would print a secret file, before they run.
+<details>
+<summary>Claude Code and Hermes hook setup, and exactly what it blocks</summary>
 
 Claude Code, in `.claude/settings.json`:
 
 ```json
-{
-  "hooks": {
-    "PreToolUse": [
-      { "matcher": "Bash|Read",
-        "hooks": [{ "type": "command", "command": "agentread-claude-hook" }] }
-    ]
-  }
-}
+{ "hooks": { "PreToolUse": [ { "matcher": "Bash|Read",
+    "hooks": [{ "type": "command", "command": "agentread-claude-hook" }] } ] } }
 ```
 
 Hermes Agent: copy `integrations/hermes/` into your plugins folder as `agentread-guard`.
 
-What the guard does:
-
 | Command | Result |
 |---|---|
-| `cat .env`, `grep KEY .env`, `Read .env` | blocked, with the exact `agentread keys` command to use |
-| `grep -c KEY .env`, `grep -l KEY .env`, `cat .env \| wc -l` | allowed (counts reveal presence, not values) |
-| `grep -o '^[A-Z_]*' .env` | allowed (prints key names only) |
+| `cat .env`, `grep KEY .env`, `Read .env` | blocked, with the `agentread keys` command to use instead |
+| `grep -c KEY .env`, `grep -l KEY .env`, `cat .env \| wc -l` | allowed (counts show presence, not values) |
+| `grep -o '^[A-Z_]*' .env` | allowed (key names only) |
 | `grep -o 'KEY=.*' .env` | blocked (can reach a value) |
-| `cat .env.example` | allowed |
 
-The secret rule is always on and cannot be bypassed. A second rule is opt-in: set `AGENTREAD_GUARD_DIRS` to folders where unbounded `grep -r`, `find` and `cat` should be blocked and replaced by the matching `agentread` command. Real code repos can be exempted with `AGENTREAD_GUARD_EXEMPT`. Prefix a command with `AGENTREAD_BYPASS=1` to skip this second rule once.
+The secret rule is always on and cannot be bypassed. An optional second rule blocks unbounded `grep -r`, `find` and `cat` in folders you list in `AGENTREAD_GUARD_DIRS`, and points the agent at the `agentread` equivalent. Exempt real code repos with `AGENTREAD_GUARD_EXEMPT`. `AGENTREAD_BYPASS=1` skips only that second rule.
+</details>
 
-The guard is defense in depth, not a sandbox. See the limits below.
+## Honest limits
 
-## What it searches
+- **Not faster than `rg`.** About 0.24 s per search against 0.10 s, because Python starts up.
+- **Most searches are small.** On the author's own agent logs (202 real calls) the median search saved 174 tokens. The savings come from the 1 in 4 searches that would have returned over 2,000 tokens, and those were 91% of the total. The demo says so when a search is small.
+- **The guard is a seatbelt, not a sandbox.** It checks the commands an agent types. It cannot see inside `bash -c "..."` or a script the agent writes, and it doesn't cover Claude Code's Grep tool.
+- **It searches text, not meaning.** No index, no embeddings. Literal and regex search, powered by ripgrep.
+- Windows is untested. `.doc`, `.rtf` and `.pages` need macOS. PDFs need `pdftotext`. DOCX and ODT work everywhere.
 
-Smart mode (`grep`, `name`, `map`, ...) skips hidden folders, anything in `.gitignore`, `node_modules`, `dist`, `build`, lockfiles, minified files, binaries and files over 2 MB. Add your own rules in `<root>/.ignore`. Set `AGENTREAD_NO_DEFAULT_IGNORE=1` to turn off the built-in list. The root is the git root above your current folder, or `AGENTREAD_ROOT`. Lowercase patterns match case-insensitively (smart case), like ripgrep's `-S`.
+<details>
+<summary>Check the claims yourself</summary>
 
-`raw` mode behaves like `grep -r`: nothing is skipped except secret files.
+Every number in this README comes from a script in this repo, run on a public checkout.
 
-## Limits
-
-- It searches text and regexes. It is not semantic search and has no index.
-- Slower than plain `rg` on a single call (Python startup, about 0.15 s).
-- The guard checks the commands an agent types. It cannot see inside `bash -c "..."`, a script the agent writes and runs, or `python -c`. The `Grep` and `Glob` tools of Claude Code are not covered. Treat it as a seatbelt.
-- `raw` mirrors the grep installed on your machine (GNU or BSD, they differ in small ways such as when a file name is printed). 17 flag combinations are compared against the host grep on every CI run, on both Linux and macOS. Flags outside those 17 are translated to ripgrep but not covered by a parity test. If you find a difference, open an issue.
-- `grep -rc` is allowed but prints one line per file, which can be long in a big tree.
-- `.doc`, `.rtf` and `.pages` need macOS. Windows is untested.
-- Token figures use characters / 3.8, not a real tokenizer.
-
-## Development
-
+```sh
+git clone --depth 1 https://github.com/django/django.git /tmp/django
+python scripts/verify_recall.py /tmp/django   # 120 sampled searches vs a plain Python scan of the same files
+python scripts/bench.py /tmp/django QuerySet TODO "def get_"   # characters and time: grep, rg, agentread
+python scripts/capture_demo.py /tmp/django && python scripts/make_assets.py   # rebuilds the animation and cards
 ```
-pip install -e ".[test]"
-pytest
+
+The recorded outputs are in [`docs/evidence/`](docs/evidence). Tokens are estimated as characters / 3.8. The 30,000-character cap is an assumption about your agent's tool, set with `BENCH_CAP`. `raw` mirrors the grep installed on your machine, and 17 flag combinations are compared against it on every CI run on Linux and macOS.
+
+</details>
+
+<details>
+<summary>Development</summary>
+
+```sh
+pip install -e ".[test]" && pytest
 python scripts/leak_scan.py      # nothing personal or secret-shaped may be committed
 ```
 
-Tests use synthetic fixtures only. CI runs on Linux and macOS, Python 3.9, 3.11 and 3.12.
-
-## License
+Tests use synthetic fixtures only. CI runs Linux and macOS on Python 3.9, 3.11 and 3.12. See [CONTRIBUTING](CONTRIBUTING.md) and [SECURITY](SECURITY.md).
+</details>
 
 MIT
