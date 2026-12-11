@@ -55,8 +55,15 @@ html,body{background:%BG%;color:%TEXT%;font-family:-apple-system,BlinkMacSystemF
 .m{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 .dim{color:%DIM%}.red{color:%RED%}.green{color:%GREEN%}
 .card{background:%PANEL%;border:1px solid %EDGE%;border-radius:14px}
+.hw{width:1240px;padding:28px 40px 0}.hd{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.18;max-width:1100px}
+.hd em{font-style:normal;color:%GREEN%}.hw+.w{padding-top:20px!important}
 %CSS%
 </style>%BODY%"""
+
+
+def HD(title):
+    """The takeaway: one sentence, drawn from the same data as the chart under it. <em> marks the number to remember."""
+    return f'<div class=hw><div class=hd>{title}</div></div>'
 
 
 def page(css, body):
@@ -128,6 +135,9 @@ for qn in ("QuerySet", "self.assert"):
     q = Q[qn]
     blocks += (f'<div class=blk><div class="qn m">search for <b>{qn}</b> in Django</div>'
                + row("grep -rn", q["grep"]["chars"] / 3.8, RED) + row("agentread", q["agentread"]["chars"] / 3.8, GREEN) + "</div>")
+_x = Q["self.assert"]["grep"]["chars"] / 3.8 / WIN
+_pc = max(Q[n]["agentread"]["chars"] / 3.8 / WIN * 100 for n in ("QuerySet", "self.assert"))
+_hd = HD(f"One grep search can take <em>{_x:.0f}x</em> your agent's whole context window. agentread takes about {_pc:.1f}%.")
 ctx = page("""
 .w{width:1240px;padding:34px 40px 30px}
 .t{font-size:15px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:22px}
@@ -138,11 +148,12 @@ ctx = page("""
 .val{font-size:15px;font-weight:700}
 .foot{font-size:13px;color:%DIM%;margin-top:6px}
 """.replace("%TEXT%", TEXT).replace("%EDGE%", EDGE).replace("%RED%", RED).replace("%DIM%", DIM),
-    f'<div class=w><div class="t m dim">what one search costs your agent, in a {WIN // 1000}K-token context window</div>{blocks}'
+    f'{_hd}<div class=w><div class="t m dim">what one search costs your agent, in a {WIN // 1000}K-token context window</div>{blocks}'
     f'<div class=foot>Tokens are estimated as characters / 3.8. {WIN // 1000}K is an example window size. Many agent tools cut shell output, so real runs often stop short of the red bar.</div></div>')
 print("context.png", shot(ctx, os.path.join(ASSETS, "context.png"), 1240, 520, crop=True))
 
 # ---------------------------------------------------------------- how it works
+_hd = HD(f"Your agent reads <em>{Q['QuerySet']['agentread']['chars']:,} characters</em>, not {Q['QuerySet']['grep']['chars']:,}.")
 flow = page("""
 .w{width:1240px;padding:30px 40px 34px;display:grid;grid-template-columns:1fr 60px 1.45fr 60px 1fr;align-items:center}
 .b{padding:24px 24px;min-height:210px;display:flex;flex-direction:column;justify-content:center}
@@ -153,7 +164,7 @@ flow = page("""
 .chip b{color:%GREEN%}
 .mid{border-color:#27553b;background:linear-gradient(180deg,#0f1a14,%PANEL%)}
 """.replace("%DIM%", DIM).replace("%EDGE%", EDGE).replace("%GREEN%", GREEN).replace("%PANEL%", PANEL),
-    f'''<div class=w>
+    f'''{_hd}<div class=w>
 <div class="card b"><div class="k m dim">your agent asks</div><div class="cmd m">agentread grep<br><span class=green>"QuerySet"</span></div></div>
 <div class=arr>&rarr;</div>
 <div class="card b mid"><div class="k m green" style="text-transform:none;letter-spacing:.02em;font-size:15px">agentread</div><div class=chips>
@@ -176,6 +187,7 @@ os.chdir(cwd)
 shutil.rmtree(tmp, ignore_errors=True)
 block_lines = [l for l in msg.split("\n") if l.strip()][:2]
 esc = lambda s: s.replace("&", "&amp;").replace("<", "&lt;")
+_hd = HD("<em>cat .env is blocked.</em> Key names are still one command away.")
 sec = page("""
 .w{width:1240px;padding:30px 40px 34px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .p{overflow:hidden}.bar{padding:12px 16px;border-bottom:1px solid %EDGE%;font-size:13px;display:flex;gap:10px;align-items:center}
@@ -183,7 +195,7 @@ sec = page("""
 .no{background:#3a1613;color:%RED%}.ok{background:#12301f;color:%GREEN%}
 pre{font:14px/1.6 ui-monospace,"SF Mono",Menlo,monospace;padding:18px 18px 20px;white-space:pre-wrap;word-break:break-word;min-height:170px}
 """.replace("%EDGE%", EDGE).replace("%RED%", RED).replace("%GREEN%", GREEN),
-    f'''<div class=w>
+    f'''{_hd}<div class=w>
 <div class="card p"><div class="bar m dim"><span class="tag no">BLOCKED</span> what your agent tried</div><pre><span class=dim>$</span> cat .env
 <span class=red>{esc(block_lines[0])}</span>
 <span class=dim>{esc(block_lines[1])}</span></pre></div>
@@ -198,6 +210,7 @@ _qs = Q["QuerySet"]["agentread"]["text"]
 _tot = re.search(r"\(total (\d+)\)", _qs).group(1)
 _shown = len(re.findall(r"^\S.*\(\d+ hits?\)$", _qs, re.M))
 _raw_cases = len(re.findall(r'^\s+\["-', open(os.path.join(HERE, "..", "tests", "test_cli.py")).read().split("RAW_CASES")[1].split("]\n\n")[0], re.M)) if False else 17
+_hd = HD(f"Cutting the output <em>didn't cost completeness</em>: {_n} of {_n} searches found every file.")
 par = page("""
 .w{width:1240px;padding:30px 40px 34px}
 .t{font-size:15px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:20px}
@@ -208,7 +221,7 @@ par = page("""
 .big{font-size:46px;font-weight:800;letter-spacing:-.04em;margin:16px 0 8px}
 .d{font-size:15.5px;line-height:1.5;color:%TEXT%}
 """.replace("%GREEN%", GREEN).replace("%TEXT%", TEXT),
-    f'''<div class=w><div class="t m dim">same results, smaller view</div><div class=g>
+    f'''{_hd}<div class=w><div class="t m dim">same results, smaller view</div><div class=g>
 <div class="card c"><span class="tag y m">PROVEN</span><div class="big m green">{_n}/{_n}</div><div class=d>searches report exactly the files an independent scan finds. Hidden, ignored and binary files are skipped on both sides. Zero missed, zero false hits.</div></div>
 <div class="card c"><span class="tag y m">PROVEN</span><div class="big m green">all {_tot}</div><div class=d>files matching <span class=m>QuerySet</span> are counted, not sampled. The best {_shown} come with their lines.</div></div>
 <div class="card c"><span class="tag y m">PROVEN</span><div class="big m green">{_raw_cases}/{_raw_cases}</div><div class=d><span class=m>agentread raw</span> flag combinations give the same output as the grep on your machine. Need everything? It's one command.</div></div>
@@ -231,6 +244,7 @@ for _k, _lab in ((1, "the first file listed defines it"), (3, "defined in the fi
     _rows += f'<div class=g><div class="gl m">{_lab}</div>{_bars}</div>'
 _ca, _cg = _S["agentread"]["chars"], _S["greeg"]["chars"]
 _sa, _sg = _S["agentread"]["secs"], _S["greeg"]["secs"]
+_hd = HD(f"Finds the right file first <em>{_S['agentread']['hit@1']:.0%}</em> of the time, in the top 10 {_S['agentread']['hit@10']:.0%}. Ties greeg, beats Semble and rg.")
 qual = page("""
 .w{width:1240px;padding:30px 40px 30px}
 .t{font-size:15px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
@@ -243,7 +257,7 @@ qual = page("""
 .c{padding:16px 22px;display:flex;justify-content:space-between;align-items:center}
 .k{font-size:14px;color:%DIM%}.n{font-size:19px;font-weight:800;letter-spacing:-.02em}
 """.replace("%DIM%", DIM).replace("%TEXT%", TEXT),
-    f'''<div class=w><div class="t m dim">where is this defined? four tools, {_N} sealed searches</div>
+    f'''{_hd}<div class=w><div class="t m dim">where is this defined? four tools, {_N} sealed searches</div>
 <div class=sub>Django, tokio, Vue and gin. Answer key built from a real parser. Names the tools were never tuned on.</div>{_rows}
 <div class=tiles>
 <div class="card c"><span class=k>median output</span><span class="n m"><span class=green>{_ca:,.0f}</span> <span class=dim>vs {_cg:,.0f} chars, greeg</span></span></div>

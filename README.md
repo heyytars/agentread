@@ -12,21 +12,21 @@
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/hero.gif" width="880" alt="Animated side by side: grep sends 3,821,379 characters, agentread sends 1,285 for the same search on the Django repo">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/hero.gif" width="880" alt="Same search on Django: grep sends 3,821,379 characters, agentread sends 1,313">
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/context.png" width="880" alt="One search in a 200K-token context window: grep fills 28% for QuerySet and overflows 5x for self.assert, agentread uses 0.2% for both">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/context.png" width="880" alt="One grep search can take 5x your agent's whole context window. agentread takes about 0.2%">
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/stats.png" width="880" alt="95% fewer characters than grep, 120 of 120 searches matched an independent check, 0.24 seconds per search">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/stats.png" width="880" alt="95% less to read. Nothing missed. 0.37 seconds a search">
 </p>
 
 ## Finds the right file first
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/quality.png" width="880" alt="Where is this defined, 200 sealed searches on Django, tokio, Vue and gin: agentread 87% first, 98% in the top 3, 100% in the top 10; greeg 88%, 94%, 97%; Semble 72%, 77%, 82%; plain rg 52%, 66%, 83%">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/quality.png" width="880" alt="Finds the right file first 87% of the time and in the top 10 every time on 200 sealed searches. Ties greeg, beats Semble and plain rg">
 </p>
 
 A tie with greeg on the first file, ahead from there, and half the output. greeg is faster.
@@ -34,7 +34,7 @@ A tie with greeg on the first file, ahead from there, and half the output. greeg
 ## Same results, smaller view
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/parity.png" width="880" alt="120 of 120 searches report exactly the files an independent scan finds, all 330 files for QuerySet are counted, and 17 of 17 raw flag combinations match grep">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/parity.png" width="880" alt="Cutting the output didn't cost completeness: 120 of 120 searches found every file">
 </p>
 
 Need everything? `agentread raw` is grep-compatible, uncapped.
@@ -52,13 +52,13 @@ pipx install agentread    # Python 3.9+ and ripgrep (brew install ripgrep)
 ## How it works
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/flow.png" width="880" alt="Your agent asks, agentread finds with ripgrep, ranks, caps at 15 files and hides secrets, your agent reads 1,416 characters instead of 215,277">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/flow.png" width="880" alt="Your agent reads 1,346 characters, not 215,277">
 </p>
 
 ## It keeps your secrets out of the transcript
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/secrets.png" width="880" alt="cat .env is blocked, agentread keys .env lists key names with set or empty and never a value">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/secrets.png" width="880" alt="cat .env is blocked. Key names are still one command away">
 </p>
 
 ## Honest limits

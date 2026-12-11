@@ -17,7 +17,8 @@
   header { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
   .brand { font: 700 22px var(--mono); letter-spacing: -0.02em; }
   .brand { display: flex; align-items: center; gap: 12px; }
-  .tag { color: var(--dim); font-size: 14px; }
+  .tag { color: var(--text); font-size: 18px; font-weight: 600; letter-spacing: -0.01em; text-align: right; }
+  .tag em { font-style: normal; color: var(--ok); }
   nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 22px 0 18px; align-items: center; }
   nav .lbl { color: var(--dim); font: 12px var(--mono); text-transform: uppercase; letter-spacing: .14em; margin-right: 6px; }
   nav button { font: 13px var(--mono); color: var(--dim); background: transparent; border: 1px solid var(--edge); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
@@ -67,7 +68,7 @@
 <main>
   <header>
     <div class="brand"><img src="assets/logo.svg" alt="" width="34" height="34">agentread</div>
-    <div class="tag">Same repo, same question. What does your agent have to read?</div>
+    <div class="tag" id="take">Same search, very different amount to read.</div>
   </header>
   <nav id="chips" aria-label="Pick a search"><span class="lbl">search</span></nav>
   <section class="stage" aria-live="polite">
@@ -145,6 +146,10 @@
     cmdline($("gcmd"), typed(gc, t / 0.5));
     cmdline($("acmd"), typed(ac, t / 0.5));
     $("cmd").textContent = 'agentread demo "' + q.q + '"';
+    var fmt = function (n) { return n.toLocaleString("en-US"); }, tk = clear($("take"));
+    tk.appendChild(document.createTextNode("Same search: grep sends " + fmt(G.chars) + " characters, agentread sends "));
+    tk.appendChild(document.createElement("em")).textContent = fmt(A.chars);
+    tk.appendChild(document.createTextNode("."));
 
     // grep side: stream the first captured lines, count up to the real totals
     var pg = reduced ? 1 : ease(clamp((t - 0.6) / 3.6));
