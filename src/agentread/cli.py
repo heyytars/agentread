@@ -459,10 +459,11 @@ def grep_ranked(rx, base, flags):
     """All matching files, ranked by relevance (see _score). Returns (ranked, preview)."""
     ranked, preview = [], {}
     doc_ex = [x for g in DOC_GLOBS for x in ("-g", "!" + g)]      # docs are handled by doc_hits, not rg
+    notes = os.environ.get("AGENTREAD_RANK") == "notes"              # a folder of notes and docs: no definition boost
     with ThreadPoolExecutor(max_workers=2) as pool:                  # the definition pass runs beside the count pass
-        pending = pool.submit(def_files, rx, base, flags)
+        pending = None if notes else pool.submit(def_files, rx, base, flags)
         counts = run(rg_base() + flags + doc_ex + ["-c", "--with-filename", "-e", rx, "--", base])
-        defs = pending.result()
+        defs = {} if notes else pending.result()
     for line in counts:
         f, _, n = line.rpartition(":")
         if f and n.isdigit():

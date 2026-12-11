@@ -88,6 +88,7 @@ cat .env is blocked. Key names are still one command away.
 - Most searches are small. The win is the few that aren't.
 - Shows the best 15 files, 2 lines each. Hits further down are counted and one command away.
 - The guard is a seatbelt, not a sandbox.
+- Ranking puts the file that defines a name first. For a folder of notes and docs, set `AGENTREAD_RANK=notes` and documents rank by relevance instead.
 
 <details>
 <summary>Commands</summary>

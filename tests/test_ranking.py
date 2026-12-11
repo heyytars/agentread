@@ -57,3 +57,12 @@ def test_docs_still_win_when_nothing_defines_the_name(code):
 
 def test_non_identifier_queries_skip_the_definition_pass(code):
     assert first_file(run_in(code, "grep", "is mentioned")).endswith("guide.md")
+
+
+def test_notes_mode_ranks_documents_above_code_definitions(code):
+    """AGENTREAD_RANK=notes is for knowledge-base folders: a doc that talks about WidgetFactory beats the file defining it."""
+    import os, subprocess, sys
+    out = subprocess.run([sys.executable, "-m", "agentread", "grep", "WidgetFactory"], cwd=code, capture_output=True, text=True,
+                         env=dict(os.environ, AGENTREAD_ROOT=str(code), AGENTREAD_RANK="notes"), timeout=60).stdout
+    assert first_file(out).endswith("guide.md")
+    assert first_file(run_in(code, "grep", "WidgetFactory")).endswith("factory.py")      # default is unchanged
