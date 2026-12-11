@@ -998,6 +998,10 @@ def main():
         except (IndexError, ValueError):
             die("-n needs a number")
         del a[i:i + 2]
+    if a and a[0] in ("-V", "--version", "version"):
+        from agentread import __version__
+        print(f"agentread {__version__}")
+        return 0
     if not a or a[0] in ("-h", "--help", "help"):
         print(__doc__.strip())
         return 0

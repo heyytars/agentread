@@ -8,6 +8,7 @@ dynamic = ["version"]
 description = "Search tool for coding agents that doesn't burn your tokens or read your secrets. Wraps ripgrep."
 readme = "README.md"
 license = { text = "MIT" }
+authors = [{ name = "Gaurav Singh" }]
 requires-python = ">=3.9"
 dependencies = []
 keywords = ["ai-agents", "claude-code", "ripgrep", "grep", "context", "tokens", "secrets", "mcp"]
@@ -16,10 +17,23 @@ classifiers = [
   "Environment :: Console",
   "Intended Audience :: Developers",
   "License :: OSI Approved :: MIT License",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
   "Topic :: Software Development",
   "Topic :: Utilities",
 ]
+
+[project.urls]
+Homepage = "https://github.com/heyytars/agentread"
+Source = "https://github.com/heyytars/agentread"
+Issues = "https://github.com/heyytars/agentread/issues"
+Changelog = "https://github.com/heyytars/agentread/blob/main/CHANGELOG.md"
+Demo = "https://heyytars.github.io/agentread/demo.html"
 
 [project.optional-dependencies]
 test = ["pytest>=7"]

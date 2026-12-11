@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 - Ranking: the file that defines a name comes first (one extra ripgrep pass; Python, JS/TS, Rust, Go, Java, Kotlin, Ruby shapes). Tests are demoted, docs only get their bonus when nothing defines the name.
 - `scripts/bench_quality.py` and `scripts/quality_report.py`: a definition-lookup benchmark with a parser-built answer key, dev/test/holdout splits and optional rivals.
 

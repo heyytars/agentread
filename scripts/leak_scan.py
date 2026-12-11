@@ -78,6 +78,8 @@ def scan():
                 low = line.lower()
                 if rel == "LICENSE" and low.startswith("copyright"):
                     continue                              # the copyright holder is published on purpose
+                if os.path.basename(rel) in ("pyproject.toml", "PKG-INFO") and re.match(r"^(authors\s*=|author:)", low):
+                    continue                              # the package author field, same name, published on purpose
                 for w in words:
                     if w in low:
                         hits.append((rel, n, "private word from AGENTREAD_LEAKWORDS"))

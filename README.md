@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.png" width="640" alt="agentread">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/banner.png" width="640" alt="agentread">
 </p>
 
 <p align="center"><b>Search tool for coding agents that doesn't burn your tokens or read your secrets.</b></p>
@@ -12,21 +12,21 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/hero.gif" width="880" alt="Animated side by side: grep sends 3,821,379 characters, agentread sends 1,285 for the same search on the Django repo">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/hero.gif" width="880" alt="Animated side by side: grep sends 3,821,379 characters, agentread sends 1,285 for the same search on the Django repo">
 </p>
 
 <p align="center">
-  <img src="docs/assets/context.png" width="880" alt="One search in a 200K-token context window: grep fills 28% for QuerySet and overflows 5x for self.assert, agentread uses 0.2% for both">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/context.png" width="880" alt="One search in a 200K-token context window: grep fills 28% for QuerySet and overflows 5x for self.assert, agentread uses 0.2% for both">
 </p>
 
 <p align="center">
-  <img src="docs/assets/stats.png" width="880" alt="95% fewer characters than grep, 120 of 120 searches matched an independent check, 0.24 seconds per search">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/stats.png" width="880" alt="95% fewer characters than grep, 120 of 120 searches matched an independent check, 0.24 seconds per search">
 </p>
 
 ## Finds the right file first
 
 <p align="center">
-  <img src="docs/assets/quality.png" width="880" alt="Where is this defined, 200 sealed searches on Django, tokio, Vue and gin: agentread 87% first, 98% in the top 3, 100% in the top 10; greeg 88%, 94%, 97%; Semble 72%, 77%, 82%; plain rg 52%, 66%, 83%">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/quality.png" width="880" alt="Where is this defined, 200 sealed searches on Django, tokio, Vue and gin: agentread 87% first, 98% in the top 3, 100% in the top 10; greeg 88%, 94%, 97%; Semble 72%, 77%, 82%; plain rg 52%, 66%, 83%">
 </p>
 
 A tie with greeg on the first file, ahead from there, and half the output. greeg is faster.
@@ -34,7 +34,7 @@ A tie with greeg on the first file, ahead from there, and half the output. greeg
 ## Same results, smaller view
 
 <p align="center">
-  <img src="docs/assets/parity.png" width="880" alt="120 of 120 searches report exactly the files an independent scan finds, all 330 files for QuerySet are counted, and 17 of 17 raw flag combinations match grep">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/parity.png" width="880" alt="120 of 120 searches report exactly the files an independent scan finds, all 330 files for QuerySet are counted, and 17 of 17 raw flag combinations match grep">
 </p>
 
 Need everything? `agentread raw` is grep-compatible, uncapped.
@@ -46,19 +46,19 @@ Need everything? `agentread raw` is grep-compatible, uncapped.
 | `agentread demo "TODO"` | [![Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/heyytars/agentread?quickstart=1) | [Replay](https://heyytars.github.io/agentread/demo.html) |
 
 ```sh
-pipx install git+https://github.com/heyytars/agentread    # Python 3.9+ and ripgrep
+pipx install agentread    # Python 3.9+ and ripgrep (brew install ripgrep)
 ```
 
 ## How it works
 
 <p align="center">
-  <img src="docs/assets/flow.png" width="880" alt="Your agent asks, agentread finds with ripgrep, ranks, caps at 15 files and hides secrets, your agent reads 1,416 characters instead of 215,277">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/flow.png" width="880" alt="Your agent asks, agentread finds with ripgrep, ranks, caps at 15 files and hides secrets, your agent reads 1,416 characters instead of 215,277">
 </p>
 
 ## It keeps your secrets out of the transcript
 
 <p align="center">
-  <img src="docs/assets/secrets.png" width="880" alt="cat .env is blocked, agentread keys .env lists key names with set or empty and never a value">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/secrets.png" width="880" alt="cat .env is blocked, agentread keys .env lists key names with set or empty and never a value">
 </p>
 
 ## Honest limits
@@ -111,7 +111,7 @@ The secret rule can't be bypassed. An optional second rule blocks unbounded `gre
 <details>
 <summary>Check the numbers yourself</summary>
 
-Every number above is produced by a script in this repo, on a public checkout. Recorded outputs are in [`docs/evidence`](docs/evidence).
+Every number above is produced by a script in this repo, on a public checkout. Recorded outputs are in [`docs/evidence`](https://github.com/heyytars/agentread/blob/main/docs/evidence).
 
 ```sh
 git clone --depth 1 https://github.com/django/django.git /tmp/django
@@ -132,7 +132,7 @@ Tokens are estimated as characters / 3.8. The 200K window and 30,000-character c
 pip install -e ".[test]" && pytest && python scripts/leak_scan.py
 ```
 
-Synthetic fixtures only. CI runs Linux and macOS on Python 3.9, 3.11 and 3.12. [CONTRIBUTING](CONTRIBUTING.md), [SECURITY](SECURITY.md).
+Synthetic fixtures only. CI runs Linux and macOS on Python 3.9, 3.11 and 3.12. [CONTRIBUTING](https://github.com/heyytars/agentread/blob/main/CONTRIBUTING.md), [SECURITY](https://github.com/heyytars/agentread/blob/main/SECURITY.md).
 </details>
 
 <p align="center"><sub>MIT</sub></p>

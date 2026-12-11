@@ -115,3 +115,10 @@ def test_outline_and_name(run):
 
 def test_doctor_runs(run):
     assert run("doctor").returncode == 0
+
+
+def test_version_flag_prints_the_package_version(run):
+    from agentread import __version__
+    for flag in ("--version", "-V"):
+        r = run(flag)
+        assert r.returncode == 0 and r.stdout.strip() == f"agentread {__version__}"
