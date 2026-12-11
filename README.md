@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/banner.png" width="640" alt="agentread">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/banner.png?v=b1a37235bb" width="640" alt="agentread">
 </p>
 
 <p align="center"><b>Search tool for coding agents that doesn't burn your tokens or read your secrets.</b></p>
@@ -14,25 +14,25 @@
 <p align="center"><b>Same search on Django: grep sends up to 3,821,379 characters, agentread at most 1,346.</b></p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/hero.gif" width="880" alt="Animated side by side of grep and agentread running the same search on the Django repo">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/hero.gif?v=ee5843674f" width="880" alt="Animated side by side of grep and agentread running the same search on the Django repo">
 </p>
 
 <p align="center"><b>One grep search can take 5x your agent's whole context window. agentread takes about 0.2%.</b></p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/context.png" width="880" alt="Bars showing one search as a share of a 200K-token context window, grep against agentread">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/context.png?v=425f97272a" width="880" alt="Bars showing one search as a share of a 200K-token context window, grep against agentread">
 </p>
 
 <p align="center"><b>95% less to read. No file missed in 120 checks. 0.37s a search.</b></p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/stats.png" width="880" alt="Three number cards: output reduction, files matched against an independent check, seconds per search">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/stats.png?v=44ca27d034" width="880" alt="Three number cards: output reduction, files matched against an independent check, seconds per search">
 </p>
 
 <p align="center"><b>Finds the right file first 87% of the time, in the top 10 100%. Ties greeg, beats Semble and rg.</b></p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/quality.png" width="880" alt="Bar chart of four search tools on finding where a name is defined, with output size and time">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/quality.png?v=7fd5cb7b28" width="880" alt="Bar chart of four search tools on finding where a name is defined, with output size and time">
 </p>
 
 A tie with greeg on the first file, ahead from there, and half the output. greeg is faster.
@@ -40,7 +40,7 @@ A tie with greeg on the first file, ahead from there, and half the output. greeg
 <p align="center"><b>Cutting the output didn't cost completeness: 120 of 120 searches found every file.</b></p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/parity.png" width="880" alt="Three cards: searches matching an independent scan, files counted for one search, raw flag combinations matching grep">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/parity.png?v=1894882528" width="880" alt="Three cards: searches matching an independent scan, files counted for one search, raw flag combinations matching grep">
 </p>
 
 Need everything? `agentread raw` is grep-compatible, uncapped.
@@ -58,13 +58,13 @@ pipx install agentread    # Python 3.9+ and ripgrep (brew install ripgrep)
 <p align="center"><b>Your agent reads 1,346 characters, not 215,277.</b></p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/flow.png" width="880" alt="Three boxes: your agent asks, agentread finds, ranks, caps and hides secrets, your agent reads the short result">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/flow.png?v=ce970246f8" width="880" alt="Three boxes: your agent asks, agentread finds, ranks, caps and hides secrets, your agent reads the short result">
 </p>
 
 <p align="center"><b>cat .env is blocked. Key names are still one command away.</b></p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/secrets.png" width="880" alt="Two terminal cards: cat .env blocked, agentread keys listing key names as set or empty">
+  <img src="https://raw.githubusercontent.com/heyytars/agentread/main/docs/assets/secrets.png?v=eae8b47b71" width="880" alt="Two terminal cards: cat .env blocked, agentread keys listing key names as set or empty">
 </p>
 
 ## Honest limits
@@ -125,7 +125,7 @@ python scripts/verify_recall.py /tmp/django     # 120 searches vs a plain Python
 python scripts/bench.py /tmp/django QuerySet TODO "def get_"
 python scripts/bench_quality.py /tmp/django --split holdout     # add GREEG=... SEMBLE=... to include them
 python scripts/quality_report.py django=run.json --out report    # pooled numbers, intervals, paired tests
-python scripts/capture_demo.py /tmp/django && python scripts/make_assets.py && python scripts/make_brand.py
+python scripts/capture_demo.py /tmp/django && python scripts/make_assets.py && python scripts/make_brand.py && python scripts/pin_readme_images.py
 ```
 
 Tokens are estimated as characters / 3.8. The 200K window and 30,000-character cap are example sizes. On the author's own agent logs (202 real calls) the median search saved 174 tokens, and the biggest 1 in 4 searches were 91% of the savings. Windows is untested, `.doc` and `.rtf` need macOS, PDFs need `pdftotext`. It searches text, not meaning.

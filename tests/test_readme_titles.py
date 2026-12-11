@@ -21,3 +21,13 @@ def test_images_do_not_carry_titles_in_their_alt_text():
     readme = open(README, encoding="utf-8").read()
     for t in json.load(open(TITLES)).values():
         assert f'alt="{t}' not in readme
+
+
+def test_image_urls_carry_the_current_content_hash():
+    """A stale hash means GitHub/PyPI may keep showing an old picture. Run scripts/pin_readme_images.py."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("pin", os.path.join(ROOT, "scripts", "pin_readme_images.py"))
+    pin = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pin)
+    readme = open(README, encoding="utf-8").read()
+    assert pin.pin(readme) == readme, "README image URLs are out of date: run python scripts/pin_readme_images.py"
