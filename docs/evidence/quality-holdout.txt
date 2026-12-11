@@ -1,0 +1,30 @@
+pooled over 200 sealed names: django 75, tokio 50, vue core 50, gin 25
+
+tool                      hit@1                hit@3               hit@10  median chars  median s
+agentread     87.0% [ 82%- 91%]    98.5% [ 96%- 99%]   100.0% [ 98%-100%]           606      0.11
+rg-sort       51.5% [ 45%- 58%]    66.5% [ 60%- 73%]    83.0% [ 77%- 88%]         1,400      0.02
+greeg         88.0% [ 83%- 92%]    94.5% [ 90%- 97%]    97.0% [ 94%- 99%]         1,188      0.01
+semble        71.5% [ 65%- 77%]    77.0% [ 71%- 82%]    82.0% [ 76%- 87%]         3,838      0.81
+
+paired, agentread against each rival: names where only one of the two hit, exact two-sided p
+  vs rg-sort  hit@1 : only agentread  73, only rg-sort   2, p = 0.0000
+  vs rg-sort  hit@3 : only agentread  64, only rg-sort   0, p = 0.0000
+  vs rg-sort  hit@10: only agentread  34, only rg-sort   0, p = 0.0000
+  vs greeg    hit@1 : only agentread  13, only greeg  15, p = 0.8506
+  vs greeg    hit@3 : only agentread  11, only greeg   3, p = 0.0574
+  vs greeg    hit@10: only agentread   6, only greeg   0, p = 0.0312
+  vs semble   hit@1 : only agentread  42, only semble  11, p = 0.0000
+  vs semble   hit@3 : only agentread  45, only semble   2, p = 0.0000
+  vs semble   hit@10: only agentread  36, only semble   0, p = 0.0000
+
+median output chars and seconds per corpus:
+  django    agentread 995ch 0.50s   rg-sort 3,707ch 0.20s   greeg 1,403ch 0.01s   semble 3,826ch 0.95s
+  tokio     agentread 562ch 0.09s   rg-sort 1,142ch 0.02s   greeg 1,181ch 0.01s   semble 4,029ch 0.75s
+  vue core  agentread 434ch 0.10s   rg-sort 1,728ch 0.02s   greeg 1,322ch 0.01s   semble 3,821ch 0.75s
+  gin       agentread 81ch 0.07s   rg-sort 100ch 0.01s   greeg 199ch 0.01s   semble 3,833ch 0.64s
+
+task: where is NAME defined? (plain search for the name, file-level hit@k). answer key: Python ast / tree-sitter, built without any search tool.
+split: holdout (names never used for tuning or debugging). 25 names per usage band per corpus, fewer where a band is empty.
+corpora (public, depth-1 checkouts): django 27c5302, tokio b1ad429, vue core c38f697, gin eb4d4b5
+tools: agentread ecfe1f4+worktree, greeg 0.14.1 (release binary, sha256 verified, run as plain 'greeg NAME'), semble 0.9.0 (run as 'semble search NAME .'), rg-sort = 'rg -nw --sort path NAME', output cut at 30000 chars
+caveats: this is the definition-lookup task. Semble is a semantic search built for natural-language questions, so it is not at its best here. greeg is run without its 'def' subcommand. Speed is wall time per call on one laptop; greeg answers from a prebuilt index and is about 10x faster.

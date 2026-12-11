@@ -22,6 +22,7 @@ No index, no daemon: every call reads the live tree, so it cannot go stale.
 Noise and secrets are skipped via the project root/.ignore; secret files are never printed.
 """
 import fnmatch
+from concurrent.futures import ThreadPoolExecutor
 import os
 import re
 import shutil
@@ -402,15 +403,48 @@ def doc_hits(base, rx, flags):
     return out
 
 
-def _score(f, rx, n):
+TEST_RX = re.compile(r"(^|/)(tests?|spec|specs|__tests__|testing|fixtures|mocks?)/|(^|/)test_[^/]*$|_tests?\\.\\w+$|\\.(test|spec)\\.\\w+$")
+IDENT_RX = re.compile(r"^[A-Za-z_$][\w$]{2,}$")
+_MOD = r"(?:(?:pub|public|private|protected|internal|static|final|abstract|export|default|async|unsafe|extern|inline|override|open|sealed|data|const|readonly|declare)(?:\([^)]*\))?\s+)*"
+
+
+def def_pattern(name):
+    """Lines that DEFINE `name` in most languages: def/class/function/fn/func/type/interface/struct/enum/trait,
+    const/let/var/val bindings, `func (recv) name`, a module-level `name = ...`, and `name(...) {` methods."""
+    n = re.escape(name)
+    return (r"^\s*" + _MOD + r"(?:(?:def|class|function\*?|fn|func|fun|interface|struct|enum|trait|type|object|record|module|"
+            r"protocol|macro_rules!|sub|proc|defn|defmacro)\s+(?:\([^)]*\)\s*)?" + n + r"\b"
+            r"|(?:const|let|var|val)\s+" + n + r"\b\s*[:=]"
+            r"|" + n + r"\s*\([^)]*\)\s*(?::\s*[^={;]+)?\{)"
+            r"|^" + n + r"\s*(?::[^=]+)?=[^=]")
+
+
+def def_files(name, base, flags):
+    """{file: [(line_no, text), ...]} for files with a definition-shaped line of `name` (first 2 lines each)."""
+    if not IDENT_RX.match(name):
+        return {}
+    doc_ex = [x for g in DOC_GLOBS for x in ("-g", "!" + g)]
+    found = {}
+    for line in run(rg_base() + flags + doc_ex + ["-n", "--with-filename", "-m", "2", "-e", def_pattern(name), "--", base]):
+        parts = line.split(":", 2)
+        if len(parts) == 3 and parts[1].isdigit():
+            found.setdefault(parts[0], []).append((parts[1], parts[2]))
+    return found
+
+
+def _score(f, rx, n, is_def=False, defs_exist=False):
     """Relevance, not raw match count: a term in the file name beats 100 hits in a giant log.
     Counts are damped (sqrt) so bulk-match logs cannot dominate; a doc bonus lifts notes/plans."""
     low_rx = rx.lower()
     plain = not re.search(r"[\\^$.*+?()\[\]{}|]", rx)      # only literal-looking queries get name/path bonuses
     base = os.path.basename(f).lower()
     score = min(n ** 0.5, 6.0)                           # damped match count: 1->1, 4->2, 36->6
+    if is_def:
+        score += 30                                       # the file that defines the name is what an agent wants first
+    if TEST_RX.search(f.replace(os.sep, "/")):
+        score -= 8                                        # tests demoted below source definitions, never hidden
     if os.path.splitext(f)[1].lower() in DOC_EXT:
-        score += 4
+        score += 0 if defs_exist else 4                   # docs are lifted only when nothing defines the name
     if plain:
         if low_rx in base:
             score += 8                                    # query in the file name
@@ -425,12 +459,18 @@ def grep_ranked(rx, base, flags):
     """All matching files, ranked by relevance (see _score). Returns (ranked, preview)."""
     ranked, preview = [], {}
     doc_ex = [x for g in DOC_GLOBS for x in ("-g", "!" + g)]      # docs are handled by doc_hits, not rg
-    for line in run(rg_base() + flags + doc_ex + ["-c", "--with-filename", "-e", rx, "--", base]):
+    with ThreadPoolExecutor(max_workers=2) as pool:                  # the definition pass runs beside the count pass
+        pending = pool.submit(def_files, rx, base, flags)
+        counts = run(rg_base() + flags + doc_ex + ["-c", "--with-filename", "-e", rx, "--", base])
+        defs = pending.result()
+    for line in counts:
         f, _, n = line.rpartition(":")
         if f and n.isdigit():
-            ranked.append((_score(f, rx, int(n)), int(n), mtime(f), f))
+            ranked.append((_score(f, rx, int(n), f in defs, bool(defs)), int(n), mtime(f), f))
+            if f in defs:
+                preview[f] = defs[f]                                 # show the definition line, not just the first hits
     for n, f, hits in doc_hits(base, rx, flags):
-        ranked.append((_score(f, rx, n), n, mtime(f), f))
+        ranked.append((_score(f, rx, n, False, bool(defs)), n, mtime(f), f))
         preview[f] = hits
     ranked.sort(reverse=True)
     return ranked, preview

@@ -11,7 +11,7 @@ window.DEMO = {
    "grep": {
     "chars": 215277,
     "lines": 2320,
-    "secs": 1.04
+    "secs": 0.39
    },
    "rg": {
     "chars": 215277,
@@ -19,10 +19,10 @@ window.DEMO = {
     "secs": 0.11
    },
    "agentread": {
-    "chars": 1416,
-    "lines": 22,
-    "secs": 0.28,
-    "text": "docs/ref/models/querysets.txt  (203 hits)\n  2: ``QuerySet`` API reference\n  7: This document describes the details of the ``QuerySet`` API. It builds on the\ndocs/ref/contrib/gis/geoquerysets.txt  (4 hits)\n  2: GIS QuerySet API Reference\n  948: Returns the extent of all ``geo_field`` in the ``QuerySet`` as a 4-tuple,\ntests/async/test_async_queryset.py  (5 hits)\n  15: class AsyncQuerySetTest(TestCase):\n  64: \"Using QuerySet.aiterator() after prefetch_related() without \"\ndocs/topics/db/queries.txt  (145 hits)\n  86: :meth:`~django.db.models.query.QuerySet.create` method.\n  154: :class:`~django.db.models.query.QuerySet` via a\ndocs/topics/db/examples/many_to_many.txt  (52 hits)\n  113: <QuerySet [<Publication: The Python Journal>]>\n  115: <QuerySet [<Publication: Highlights for Children>, <Publication: Science News>, <Publication: Science Weekly>, <P\ndocs/topics/db/optimization.txt  (46 hits)\n  15: Use :meth:`.QuerySet.explain` to understand how specific ``QuerySet``\\s are\n  43: :meth:`~django.db.models.query.QuerySet.filter`,\ndocs/ref/contrib/postgres/fields.txt  (41 hits)\n  147: <QuerySet [<Post: First post>, <Post: Second post>]>\n  150: <QuerySet [<Post: First post>, <Post: Third post>]>\n... +323 more files (total 330): docs/releases/1.6.txt, docs/topics/db/managers.txt, docs/topics/db/examples/many_to_one"
+    "chars": 1346,
+    "lines": 21,
+    "secs": 0.5,
+    "text": "django/db/models/query.py  (95 hits)\n  386: class QuerySet(AltersData):\ndocs/ref/models/querysets.txt  (203 hits)\n  2: ``QuerySet`` API reference\n  7: This document describes the details of the ``QuerySet`` API. It builds on the\ndocs/ref/contrib/gis/geoquerysets.txt  (4 hits)\n  2: GIS QuerySet API Reference\n  948: Returns the extent of all ``geo_field`` in the ``QuerySet`` as a 4-tuple,\ndocs/topics/db/queries.txt  (145 hits)\n  86: :meth:`~django.db.models.query.QuerySet.create` method.\n  154: :class:`~django.db.models.query.QuerySet` via a\ndocs/topics/db/examples/many_to_many.txt  (52 hits)\n  113: <QuerySet [<Publication: The Python Journal>]>\n  115: <QuerySet [<Publication: Highlights for Children>, <Publication: Science News>, <Publication: Science Weekly>, <P\ndocs/topics/db/optimization.txt  (46 hits)\n  15: Use :meth:`.QuerySet.explain` to understand how specific ``QuerySet``\\s are\n  43: :meth:`~django.db.models.query.QuerySet.filter`,\ndocs/ref/contrib/postgres/fields.txt  (41 hits)\n  147: <QuerySet [<Post: First post>, <Post: Second post>]>\n  150: <QuerySet [<Post: First post>, <Post: Third post>]>\n... +323 more files (total 330): docs/releases/1.6.txt, docs/topics/db/managers.txt, tests/async/test_async_queryset.py,"
    },
    "preview": [
     "./tests/generic_views/test_list.py:212:            \"AuthorList is missing a QuerySet. Define AuthorList.model, \"",
@@ -292,18 +292,18 @@ window.DEMO = {
    "grep": {
     "chars": 3850,
     "lines": 35,
-    "secs": 0.3
+    "secs": 0.45
    },
    "rg": {
     "chars": 3850,
     "lines": 35,
-    "secs": 0.1
+    "secs": 0.12
    },
    "agentread": {
-    "chars": 1255,
-    "lines": 19,
-    "secs": 0.24,
-    "text": "django/contrib/admin/static/admin/js/vendor/xregexp/xregexp.js  (5 hits)\n  2792: // TODO: Remove from `core-js@4`\n  2794: // TODO: Remove from `core-js@4`\ntests/gis_tests/geoapp/tests.py  (2 hits)\n  661: # TODO: This is not quite the same as the PostGIS mask above\n  847: # TODO: GeoQuerySet is removed, organize these test better.\ndjango/contrib/gis/utils/layermapping.py  (2 hits)\n  199: # TODO: Support more than one geometry field / model. However, this\n  469: # TODO: It is expensive to retrieve a model for every record --\ndjango/contrib/admin/static/admin/js/vendor/jquery/jquery.js  (2 hits)\n  4132: //\t4. _Never_ expose \"private\" data to user code (TODO: Drop _data, _removeData)\n  4200: // TODO: Now that all calls to _data and _removeData have been replaced\ntests/gis_tests/relatedapp/tests.py  (1 hit)\n  467: # TODO: Related tests for KML, GML, and distance lookups.\ntests/gis_tests/inspectapp/tests.py  (1 hit)\n  205: # TODO: Support Oracle (OCI).\ntests/gis_tests/distapp/tests.py  (1 hit)\n  736: # TODO: test with spheroid argument (True and False)\n... +21 more files (total 28): tests/auth_tests/test_management.py, tests/async/test_async_queryset.py, scripts/manage_t"
+    "chars": 1248,
+    "lines": 18,
+    "secs": 0.49,
+    "text": "django/contrib/admin/static/admin/js/vendor/xregexp/xregexp.js  (5 hits)\n  2792: // TODO: Remove from `core-js@4`\n  2794: // TODO: Remove from `core-js@4`\ndjango/contrib/gis/utils/layermapping.py  (2 hits)\n  199: # TODO: Support more than one geometry field / model. However, this\n  469: # TODO: It is expensive to retrieve a model for every record --\ndjango/contrib/admin/static/admin/js/vendor/jquery/jquery.js  (2 hits)\n  4132: //\t4. _Never_ expose \"private\" data to user code (TODO: Drop _data, _removeData)\n  4200: // TODO: Now that all calls to _data and _removeData have been replaced\nscripts/manage_translations.py  (1 hit)\n  246: # TODO: merge first with the latest en catalog\ndjango/db/models/sql/query.py  (1 hit)\n  2866: # TODO: It might be possible to trim more joins from the start of\ndjango/db/models/fields/__init__.py  (1 hit)\n  1348: # TODO: Handle multiple backends with different feature flags.\ndjango/db/models/base.py  (1 hit)\n  1563: # TODO: Handle multiple backends with different feature flags.\n... +21 more files (total 28): django/db/migrations/state.py, django/db/backends/oracle/operations.py, django/contrib/gi"
    },
    "preview": [
     "./tests/auth_tests/test_management.py:137:        # TODO: Drop ImportError and KeyError when dropping support for PY312.",
@@ -348,17 +348,17 @@ window.DEMO = {
    "grep": {
     "chars": 122080,
     "lines": 1526,
-    "secs": 0.38
+    "secs": 0.63
    },
    "rg": {
     "chars": 122080,
     "lines": 1526,
-    "secs": 0.1
+    "secs": 0.12
    },
    "agentread": {
     "chars": 1119,
     "lines": 22,
-    "secs": 0.25,
+    "secs": 0.38,
     "text": "docs/ref/contrib/admin/index.txt  (16 hits)\n  1519: def get_readonly_fields(self, request, obj=None):\n  1536: def get_ordering(self, request):\ndocs/releases/1.2.txt  (9 hits)\n  460: def get_db_prep_save(self, value): ...\n  462: def get_db_prep_value(self, value): ...\ndocs/topics/class-based-views/mixins.txt  (6 hits)\n  330: def get_context_data(self, **kwargs):\n  335: def get_queryset(self):\ndjango/db/models/fields/__init__.py  (64 hits)\n  210: def get_placeholder_sql(self, value, compiler, connection):\n  575: def get_col(self, alias, output_field=None):\ndjango/contrib/admin/options.py  (45 hits)\n  140: def get_content_type_for_model(obj):\n  148: def get_ul_class(radio_style):\ndjango/db/models/expressions.py  (39 hits)\n  202: def get_db_converters(self, connection):\n  209: def get_source_expressions(self):\ndocs/topics/db/managers.txt  (4 hits)\n  113: def get_queryset(self):\n  145: def get_queryset(self):\n... +428 more files (total 435): docs/topics/class-based-views/generic-display.txt, docs/ref/contrib/syndication.txt, do"
    },
    "preview": [
@@ -629,18 +629,18 @@ window.DEMO = {
    "grep": {
     "chars": 146618,
     "lines": 1443,
-    "secs": 0.32
+    "secs": 0.47
    },
    "rg": {
     "chars": 146618,
     "lines": 1443,
-    "secs": 0.1
+    "secs": 0.16
    },
    "agentread": {
-    "chars": 1541,
-    "lines": 22,
-    "secs": 0.25,
-    "text": "docs/ref/forms/validation.txt  (36 hits)\n  15: In general, any cleaning method can raise ``ValidationError`` if there is a\n  17: ``ValidationError`` constructor. :ref:`See below <raising-validation-error>`\ndocs/ref/validators.txt  (24 hits)\n  12: :exc:`~django.core.exceptions.ValidationError` if it doesn't meet some\n  18: from django.core.exceptions import ValidationError\ndocs/releases/1.7.txt  (18 hits)\n  310: * Raising a :exc:`~django.core.exceptions.ValidationError` from within certain\n  336: The :exc:`~django.core.exceptions.ValidationError` constructor accepts metadata\ndocs/ref/models/instances.txt  (18 hits)\n  277: in that order and raises a :exc:`~django.core.exceptions.ValidationError` that\n  291: from django.core.exceptions import ValidationError\ndocs/ref/forms/fields.txt  (11 hits)\n  22: ``django.core.exceptions.ValidationError`` exception or returns the clean\n  34: ValidationError: ['Enter a valid email address.']\ndocs/topics/auth/passwords.txt  (8 hits)\n  613: A hook for customizing the ``ValidationError`` error message. Defaults\n  641: A hook for customizing the ``ValidationError`` error message. Defaults\ndocs/ref/forms/api.txt  (7 hits)\n  149: Returns a ``dict`` that maps fields to their original ``ValidationError``\n  155: {'subject': [ValidationError(['This field is required.'])],\n... +157 more files (total 164): docs/ref/models/constraints.txt, docs/ref/contrib/postgres/forms.txt, tests/validators/"
+    "chars": 1281,
+    "lines": 21,
+    "secs": 0.54,
+    "text": "django/core/exceptions.py  (13 hits)\n  144: class ValidationError(Exception):\ndjango/forms/fields.py  (41 hits)\n  17: from django.core.exceptions import ValidationError\n  189: raise ValidationError(self.error_messages[\"required\"], code=\"required\")\ndocs/ref/forms/validation.txt  (36 hits)\n  15: In general, any cleaning method can raise ``ValidationError`` if there is a\n  17: ``ValidationError`` constructor. :ref:`See below <raising-validation-error>`\ndjango/core/validators.py  (32 hits)\n  8: from django.core.exceptions import ValidationError\n  58: raise ValidationError(self.message, code=self.code, params={\"value\": value})\ndocs/ref/validators.txt  (24 hits)\n  12: :exc:`~django.core.exceptions.ValidationError` if it doesn't meet some\n  18: from django.core.exceptions import ValidationError\ndjango/db/models/fields/__init__.py  (22 hits)\n  802: django.core.exceptions.ValidationError if the data can't be converted.\n  831: except exceptions.ValidationError as e:\ndjango/forms/models.py  (19 hits)\n  12: ValidationError,\n  452: # ValidationError and have them handled in the same way as others.\n... +157 more files (total 164): docs/releases/1.7.txt, docs/ref/models/instances.txt, django/db/models/base.py, django/"
    },
    "preview": [
     "./tests/generic_views/forms.py:26:            raise forms.ValidationError(\"You must confirm the delete.\")",
@@ -910,18 +910,18 @@ window.DEMO = {
    "grep": {
     "chars": 183010,
     "lines": 1098,
-    "secs": 0.39
+    "secs": 0.52
    },
    "rg": {
     "chars": 183010,
     "lines": 1098,
-    "secs": 0.1
+    "secs": 0.12
    },
    "agentread": {
-    "chars": 1372,
+    "chars": 1322,
     "lines": 22,
-    "secs": 0.24,
-    "text": "tests/mail/test_deprecated.py  (47 hits)\n  26: from . import override_deprecated_email_settings\n  31: def test_deprecated_on_import(self):\ntests/invalid_models_tests/test_deprecated_fields.py  (6 hits)\n  10: class DeprecatedFieldsTests(SimpleTestCase):\n  11: def test_IPAddressField_deprecated(self):\ntests/migrations/test_deprecated_fields.py  (2 hits)\n  9: Deprecated model fields should still be usable in historic migrations.\n  13: MIGRATION_MODULES={\"migrations\": \"migrations.deprecated_field_migrations\"}\ndocs/releases/1.7.txt  (44 hits)\n  13: <deprecated-features-1.7>`, and some features have reached the end of their\n  48: * ``syncdb`` has been deprecated and replaced by ``migrate``. Don't worry -\ndocs/topics/email.txt  (42 hits)\n  109: server running on localhost, using the now-deprecated\n  112: .. deprecated:: 6.1\ndocs/releases/1.8.txt  (34 hits)\n  13: <deprecated-features-1.8>`, and some features have reached the end of their\n  52: new official API have been deprecated and will eventually be removed.\ndocs/internals/deprecation.txt  (33 hits)\n  15: See the :ref:`Django 6.2 release notes <deprecated-features-6.2>` for more\n  56: See the :ref:`Django 6.0 release notes <deprecated-features-6.0>` for more\n... +165 more files (total 172): docs/releases/6.1.txt, docs/releases/1.10.txt, docs/ref/settings.txt, docs/releases/3.1"
+    "secs": 0.5,
+    "text": "tests/deprecation/tests.py  (25 hits)\n  94: class Deprecated(Renamed):\n  120: class Deprecated(metaclass=RenameManagerMethods):\ntests/mail/test_deprecated.py  (47 hits)\n  26: from . import override_deprecated_email_settings\n  31: def test_deprecated_on_import(self):\ndocs/releases/1.7.txt  (44 hits)\n  13: <deprecated-features-1.7>`, and some features have reached the end of their\n  48: * ``syncdb`` has been deprecated and replaced by ``migrate``. Don't worry -\ndocs/topics/email.txt  (42 hits)\n  109: server running on localhost, using the now-deprecated\n  112: .. deprecated:: 6.1\ndocs/releases/1.8.txt  (34 hits)\n  13: <deprecated-features-1.8>`, and some features have reached the end of their\n  52: new official API have been deprecated and will eventually be removed.\ndocs/internals/deprecation.txt  (33 hits)\n  15: See the :ref:`Django 6.2 release notes <deprecated-features-6.2>` for more\n  56: See the :ref:`Django 6.0 release notes <deprecated-features-6.0>` for more\ndjango/conf/__init__.py  (33 hits)\n  29: SIGNED_COOKIE_LEGACY_SALT_DEPRECATED_MSG = (\n  31: \"deprecated. Remove it from your settings once legacy signed cookies \"\n... +165 more files (total 172): docs/releases/6.1.txt, docs/releases/1.10.txt, tests/invalid_models_tests/test_deprecat"
    },
    "preview": [
     "./tests/middleware/tests.py:10:from mail import override_deprecated_email_settings",
@@ -1190,18 +1190,18 @@ window.DEMO = {
    "grep": {
     "chars": 3821379,
     "lines": 41261,
-    "secs": 0.47
+    "secs": 0.91
    },
    "rg": {
     "chars": 3821379,
     "lines": 41261,
-    "secs": 0.14
+    "secs": 0.13
    },
    "agentread": {
-    "chars": 1285,
+    "chars": 1313,
     "lines": 22,
-    "secs": 0.26,
-    "text": "docs/topics/testing/tools.txt  (36 hits)\n  654: self.assertEqual(response.resolver_match.func, my_view)\n  658: self.assertIs(response.resolver_match.func.view_class, MyView)\ndocs/intro/tutorial05.txt  (14 hits)\n  194: self.assertIs(future_question.was_published_recently(), False)\n  221: self.assertIs(future_question.was_published_recently(), False)\ndocs/topics/testing/advanced.txt  (6 hits)\n  74: self.assertEqual(response.status_code, 200)\n  132: self.assertIn(\"environment\", context)\ndocs/topics/email.txt  (5 hits)\n  752: self.assertEqual(len(msg.alternatives), 1)\n  753: self.assertEqual(msg.alternatives[0].content, html_content)\ntests/admin_views/tests.py  (1171 hits)\n  300: self.assertEqual(response.status_code, 200)\n  301: self.assertLess(\ntests/migrations/test_operations.py  (1007 hits)\n  50: self.assertEqual(operation.describe(), \"Create model Pony\")\n  51: self.assertEqual(operation.formatted_description(), \"+ Create model Pony\")\ntests/queries/tests.py  (787 hits)\n  195: self.assertEqual(qs3.query.subq_aliases, {\"T\", \"U\", \"V\"})\n  196: self.assertIn(\"v0\", str(qs3.query).lower())\n... +849 more files (total 856): tests/migrations/test_autodetector.py, tests/forms_tests/tests/test_forms.py, tests/cac"
+    "secs": 0.39,
+    "text": "docs/intro/tutorial05.txt  (14 hits)\n  194: self.assertIs(future_question.was_published_recently(), False)\n  221: self.assertIs(future_question.was_published_recently(), False)\ndocs/topics/email.txt  (5 hits)\n  752: self.assertEqual(len(msg.alternatives), 1)\n  753: self.assertEqual(msg.alternatives[0].content, html_content)\nscripts/tests.py  (40 hits)\n  30: self.assertEqual(parse_major_version(\"5.2.4\"), \"5.2\")\n  33: self.assertEqual(parse_major_version(\"6.0\"), \"6.0\")\ndocs/topics/checks.txt  (3 hits)\n  216: self.assertEqual(errors, expected_errors)\n  240: with self.assertRaisesMessage(SystemCheckError, message):\ndocs/releases/1.9.txt  (2 hits)\n  795: ``self.assertRedirects(response, 'http://testserver/some-url/')`` should be\n  796: replaced by ``self.assertRedirects(response, '/some-url/')`` (unless the\ndocs/releases/1.4.txt  (2 hits)\n  1109: with self.assertTemplateUsed(\"index.html\"):\n  1111: with self.assertTemplateNotUsed(\"base.html\"):\ndocs/intro/contributing.txt  (2 hits)\n  316: self.assertEqual(make_toast(), \"toast\")\n  509: +        self.assertEqual(make_toast(), 'toast')\n... +849 more files (total 856): docs/internals/contributing/writing-code/submitting-patches.txt, docs/topics/http/views"
    },
    "preview": [
     "./tests/generic_views/test_list.py:38:        self.assertEqual(res.status_code, 200)",

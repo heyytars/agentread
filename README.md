@@ -23,6 +23,14 @@
   <img src="docs/assets/stats.png" width="880" alt="95% fewer characters than grep, 120 of 120 searches matched an independent check, 0.24 seconds per search">
 </p>
 
+## Finds the right file first
+
+<p align="center">
+  <img src="docs/assets/quality.png" width="880" alt="Where is this defined, 200 sealed searches on Django, tokio, Vue and gin: agentread 87% first, 98% in the top 3, 100% in the top 10; greeg 88%, 94%, 97%; Semble 72%, 77%, 82%; plain rg 52%, 66%, 83%">
+</p>
+
+A tie with greeg on the first file, ahead from there, and half the output. greeg is faster.
+
 ## Same results, smaller view
 
 <p align="center">
@@ -55,7 +63,8 @@ pipx install git+https://github.com/heyytars/agentread    # Python 3.9+ and ripg
 
 ## Honest limits
 
-- Not faster than `rg`: about 0.24 s a search, against 0.10 s.
+- Not the fastest: 0.1 to 0.5 s a search because it reads live. greeg answers in 0.01 s from a prebuilt index.
+- The quality test covers one task, finding where a name is defined, in four codebases. Semble is built for plain-English questions and is not at its best on it.
 - Most searches are small. The win is the few that aren't.
 - Shows the best 15 files, 2 lines each. Hits further down are counted and one command away.
 - The guard is a seatbelt, not a sandbox.
@@ -108,6 +117,8 @@ Every number above is produced by a script in this repo, on a public checkout. R
 git clone --depth 1 https://github.com/django/django.git /tmp/django
 python scripts/verify_recall.py /tmp/django     # 120 searches vs a plain Python scan
 python scripts/bench.py /tmp/django QuerySet TODO "def get_"
+python scripts/bench_quality.py /tmp/django --split holdout     # add GREEG=... SEMBLE=... to include them
+python scripts/quality_report.py django=run.json --out report    # pooled numbers, intervals, paired tests
 python scripts/capture_demo.py /tmp/django && python scripts/make_assets.py && python scripts/make_brand.py
 ```
 

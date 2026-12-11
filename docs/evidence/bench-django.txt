@@ -2,15 +2,15 @@ corpus: django-corpus
 cap assumption: 30,000 chars   tokens = chars / 3.8
 
 query               grep -rn chars   rg -n chars  agentread chars  grep s   rg s  agentread s
-TODO                         3,850         3,780            1,255    0.31   0.10         0.24
-QuerySet                   215,277       210,637            1,416    0.26   0.10         0.24
-def get_                   122,080       119,028            1,119    0.37   0.10         0.24
-ValidationError            146,618       143,732            1,541    0.26   0.09         0.24
-deprecated                 183,010       180,814            1,372    0.39   0.09         0.24
-import os                    9,357         8,915              611    0.40   0.10         0.26
-self.assert              3,821,379     3,738,857            1,285    0.40   0.11         0.25
+TODO                         3,850         3,780            1,248    1.06   0.19         0.43
+QuerySet                   215,277       210,637            1,346    0.27   0.14         0.44
+def get_                   122,080       119,028            1,119    0.40   0.09         0.25
+ValidationError            146,618       143,732            1,281    0.28   0.10         0.39
+deprecated                 183,010       180,814            1,322    0.42   0.10         0.46
+import os                    9,357         8,915              581    0.46   0.11         0.30
+self.assert              3,821,379     3,738,857            1,313    0.55   0.12         0.32
 
-total chars   grep 4,501,571   rg 4,405,763   agentread 8,599
-with output cut at 30,000 chars: grep 163,207   rg 162,695   agentread 8,599
-agentread vs capped grep: 95% fewer chars  (40,686 tokens over 7 queries, 5,812 per query)
-agentread vs capped rg: 95% fewer chars  (40,552 tokens over 7 queries, 5,793 per query)
+total chars   grep 4,501,571   rg 4,405,763   agentread 8,210
+with output cut at 30,000 chars: grep 163,207   rg 162,695   agentread 8,210
+agentread vs capped grep: 95% fewer chars  (40,789 tokens over 7 queries, 5,827 per query)
+agentread vs capped rg: 95% fewer chars  (40,654 tokens over 7 queries, 5,808 per query)

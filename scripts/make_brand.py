@@ -214,3 +214,38 @@ par = page("""
 <div class="card c"><span class="tag y m">PROVEN</span><div class="big m green">{_raw_cases}/{_raw_cases}</div><div class=d><span class=m>agentread raw</span> flag combinations give the same output as the grep on your machine. Need everything? It's one command.</div></div>
 </div></div>''')
 print("parity.png", shot(par, os.path.join(ASSETS, "parity.png"), 1240, 400, crop=True), "| shown", _shown, "total", _tot)
+
+# ---------------------------------------------------------------- quality: where is NAME defined? (sealed holdout, rivals included)
+_q = json.load(open(os.path.join(DOCS, "evidence", "quality-holdout.json")))
+_S = _q["summary"]
+_N = _q["n"]
+_order = [("agentread", GREEN, "agentread"), ("greeg", "#c9d3cc", "greeg"), ("semble", "#7a877f", "Semble"), ("rg-sort", RED, "plain rg")]
+_rows = ""
+for _k, _lab in ((1, "the first file listed defines it"), (3, "defined in the first 3 files"), (10, "defined in the first 10 files")):
+    _bars = ""
+    for _t, _c, _nm in _order:
+        _v = _S[_t][f"hit@{_k}"]
+        _bars += (f'<div class=b><div class="nm m {"green" if _t == "agentread" else "dim"}">{_nm}</div>'
+                  f'<div class=tr><div class=f style="width:{_v * 100:.1f}%;background:{_c}"></div></div>'
+                  f'<div class="v m" style="color:{_c}">{_v:.0%}</div></div>')
+    _rows += f'<div class=g><div class="gl m">{_lab}</div>{_bars}</div>'
+_ca, _cg = _S["agentread"]["chars"], _S["greeg"]["chars"]
+_sa, _sg = _S["agentread"]["secs"], _S["greeg"]["secs"]
+qual = page("""
+.w{width:1240px;padding:30px 40px 30px}
+.t{font-size:15px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+.sub{font-size:14px;color:%DIM%;margin-bottom:22px}
+.g{margin-bottom:20px}.gl{font-size:15px;margin-bottom:8px;color:%TEXT%}
+.b{display:grid;grid-template-columns:96px 1fr 56px;gap:14px;align-items:center;margin-bottom:5px}
+.nm{font-size:14px}.tr{height:15px;background:#151b18;border-radius:5px;overflow:hidden}.f{height:100%;border-radius:5px}
+.v{font-size:15px;font-weight:700;text-align:right}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}
+.c{padding:16px 22px;display:flex;justify-content:space-between;align-items:center}
+.k{font-size:14px;color:%DIM%}.n{font-size:19px;font-weight:800;letter-spacing:-.02em}
+""".replace("%DIM%", DIM).replace("%TEXT%", TEXT),
+    f'''<div class=w><div class="t m dim">where is this defined? four tools, {_N} sealed searches</div>
+<div class=sub>Django, tokio, Vue and gin. Answer key built from a real parser. Names the tools were never tuned on.</div>{_rows}
+<div class=tiles>
+<div class="card c"><span class=k>median output</span><span class="n m"><span class=green>{_ca:,.0f}</span> <span class=dim>vs {_cg:,.0f} chars, greeg</span></span></div>
+<div class="card c"><span class=k>median time</span><span class="n m"><span style="color:#e3c44d">{_sa:.2f}s</span> <span class=dim>vs {_sg:.2f}s, greeg is faster</span></span></div></div></div>''')
+print("quality.png", shot(qual, os.path.join(ASSETS, "quality.png"), 1240, 700, crop=True))
