@@ -1,7 +1,12 @@
-name: agentread-guard
-version: 0.1.0
-description: "Blocks commands that would print secret-file contents, and (opt-in) broad raw searches in folders listed in AGENTREAD_GUARD_DIRS."
+name: agentread
+version: "0.2.1"
+description: "Stops your agent from printing secret files (.env, keys, tokens) and, optionally, from flooding its context with raw grep/find/cat over big folders. Wraps the agentread search tool."
 license: MIT
+homepage: https://github.com/heyytars/agentread
+requires_hermes: ">=1.0.0"
+python_dependencies:
+  - "agentread>=0.2.0,<0.3"
+tags: [security, secrets, search, tokens]
 provides_tools: []
 provides_hooks:
   - pre_tool_call

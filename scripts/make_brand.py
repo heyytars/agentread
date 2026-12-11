@@ -105,6 +105,16 @@ banner = page("""
 """.replace("%GREEN%", GREEN), f'<div class=wrap><div class=mk>{MARK}</div><div class="nm m">agentread<span class=cur></span></div></div>')
 print("banner.png", shot(banner, os.path.join(ASSETS, "banner.png"), 880, 250))
 
+# Hermes marketplace card: exactly 2:1 (1200x600), text kept in the vertical middle because the page hero crops the top and bottom.
+hermes = page("""
+.card2{width:600px;height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.row2{display:flex;align-items:center;gap:20px}.mk2{width:72px;height:72px}
+.nm2{font-size:56px;font-weight:800;letter-spacing:-.045em;display:flex;align-items:center}
+.cur2{display:inline-block;width:22px;height:44px;background:%GREEN%;margin-left:8px;border-radius:2px}
+.sub2{font-size:20px;color:%DIM%}
+""".replace("%GREEN%", GREEN), f'<div class=card2><div class=row2><div class=mk2>{MARK}</div><div class="nm2 m">agentread<span class=cur2></span></div></div><div class=sub2>for Hermes: keeps secrets out of context</div></div>')
+print("hermes-banner.png", shot(hermes, os.path.join(ASSETS, "hermes-banner.png"), 600, 300))
+
 # ---------------------------------------------------------------- social card (1280x640)
 g, a = Q["QuerySet"]["grep"]["chars"], Q["QuerySet"]["agentread"]["chars"]
 _v = re.search(r"ALL MATCH over (\d+) tokens", open(os.path.join(DOCS, "evidence", "verify-django.txt")).read()).group(1)

@@ -1,7 +1,8 @@
-"""Hermes Agent plugin: runs the agentread guard on every terminal command.
+"""Hermes Agent plugin: runs the agentread guard on every terminal command, before it executes.
 
-Install: copy this folder into your Hermes plugins directory as agentread-guard and enable it. Needs
-`pip install agentread` in the same Python environment as Hermes.
+Blocks commands that would print the contents of secret files, and (opt-in, AGENTREAD_GUARD_DIRS) unbounded raw
+searches in big folders. Pure decision code: it never runs a command, reads a file's contents, or touches the network.
+Fails open: any internal error lets the command through, so a bug here can never wedge the agent.
 """
 from typing import Any, Dict, Optional
 
