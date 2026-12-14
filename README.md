@@ -118,7 +118,7 @@ Check a .env key with `agentread keys FILE NAME`.
     "hooks": [{ "type": "command", "command": "agentread-claude-hook" }] } ] } }
 ```
 
-Hermes Agent: copy `integrations/hermes/` into your plugins folder as `agentread-guard`.
+Hermes Agent: `hermes plugins install agentread`, then `hermes plugins enable agentread` (listed in the [Hermes plugin catalog](https://hermesagent.com/marketplace/agentread)).
 
 | Command | Result |
 |---|---|
